@@ -1,0 +1,37 @@
+# This port is dedicated specifically for the Bidder service
+server:
+  port: 8080
+  servlet:
+    context-path: /api/${version}/bidder
+
+
+# Database Configuration
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://10.183.15.150:5432/bidding_portal?currentSchema=public&TimeZone=Asia/Kolkata}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update # for production ready make it to validate or none
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+
+  # Giving application name
+  application:
+    name: BIDDER-SERVICE
+
+sms:
+  url: ${SMS_URL:https://bgw.napix.gov.in/tr/nic-tripura/nictr-sms-gateway-wrapper}
+  whatsapp-url: ${WHATSAPP_URL:https://bgw.napix.gov.in/tr/nic-tripura/whatsapp-sms}
+  client-id: ${CLIENT_ID:1b42f8e68b2feffc6cf1934c303ab6ea}
+  client-secret: ${CLIENT_SECRET:098c9b18825d2edfd686a0a033544bbd}
+  whatsapp-app-id: WHATSAPP_001
+  whatsapp-template-id: "1043235383"
+  brand: "Bidders Portal Tripura"
+  otp-ttl-minutes: 5
+  resend-cooldown-seconds: 60
+  max-attempts: 5
+  attempts-ttl-minutes: 10
