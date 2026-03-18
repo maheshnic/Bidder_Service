@@ -6,11 +6,13 @@ import com.nic.bidder.service.Config.Constants;
 import com.nic.bidder.service.DTO.*;
 import com.nic.bidder.service.Entity.Bidder;
 import com.nic.bidder.service.Entity.Master.District;
+import com.nic.bidder.service.Entity.Master.Roles;
 import com.nic.bidder.service.Entity.Master.States;
 import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Exception.*;
 import com.nic.bidder.service.Repository.BidderRepository;
 import com.nic.bidder.service.Repository.Master.DistrictRepository;
+import com.nic.bidder.service.Repository.Master.RolesRepository;
 import com.nic.bidder.service.Repository.Master.StatesRepository;
 import com.nic.bidder.service.Repository.UsersRepository;
 import com.nic.bidder.service.Response.ApiResponse;
@@ -48,6 +50,7 @@ public class AuthServiceImpl implements AuthService {
     private final UsersRepository usersRepository;
     private final StringRedisTemplate redis;
     private final CommonUtilityService commonUtilityService;
+    private final RolesRepository rolesRepository;
     private final StatesRepository statesRepository;
     private final DistrictRepository districtRepository;
     private final BidderRepository bidderRepository;
@@ -214,6 +217,11 @@ public class AuthServiceImpl implements AuthService {
             return ApiResponse.badRequest("Invalid district code");
         }
 
+        Optional<Roles> roles = rolesRepository.findById(dto.getRoleId());
+        if (roles.isEmpty()) {
+            return ApiResponse.badRequest("Invalid role id");
+        }
+
         Users user = new Users();
         user.setUserId(generateUserId());
         user.setFirstName(dto.getFirstName().trim());
@@ -221,6 +229,7 @@ public class AuthServiceImpl implements AuthService {
         user.setLastName(dto.getLastName().trim());
         user.setEmailAddress(email);
         user.setContactNumber(mobile);
+        user.setRoleId(roles.get());
         user.setUsername(username);
         user.setPasswordHash(passwordHash);
         user.setIsActive(Boolean.TRUE);

@@ -27,19 +27,19 @@ public class Bidder extends BaseEntity {
     @Column(name = "district_lgd", nullable = false)
     private Long districtLgdCode;
 
-    @Column(name = "pin_code", nullable = false)
+    @Column(name = "pin_code")
     private String pinCode;
 
-    @Column(name = "street_name", nullable = false)
+    @Column(name = "street_name")
     private String streetName;
 
-    @Column(name = "locality", nullable = false)
+    @Column(name = "locality")
     private String locality;
 
-    @Column(name = "cityname", nullable = false)
+    @Column(name = "cityname")
     private String cityName;
 
-    @Column(name = "landmark", nullable = false)
+    @Column(name = "landmark")
     private String landmark;
 
     @Column(name = "profile_update", nullable = false)
