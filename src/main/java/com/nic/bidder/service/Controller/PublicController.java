@@ -4,6 +4,7 @@ import com.nic.bidder.service.Config.Captcha;
 import com.nic.bidder.service.DTO.*;
 import com.nic.bidder.service.DTO.Payload.CaptchaPayload;
 import com.nic.bidder.service.Entity.Master.District;
+import com.nic.bidder.service.Entity.Master.Roles;
 import com.nic.bidder.service.Entity.Master.States;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
@@ -45,6 +46,13 @@ public class PublicController {
     }
 
     /// Master APIs----------------
+
+    @Operation(tags = "Role APIs")
+    @GetMapping("master/roles")
+    public ResponseEntity<ApiResponse<List<Roles>>> getAllRoles(@RequestHeader("X-Encrypted") String encryptedFlag) {
+        authService.requireEncrypted(encryptedFlag);
+        return ApiResponse.success("Roles fetched successfully", masterService.getAllRoles());
+    }
 
     @Operation(tags = "State APIs")
     @GetMapping("master/states")
