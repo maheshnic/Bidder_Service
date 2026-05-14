@@ -1,19 +1,14 @@
 package com.nic.bidder.service.ServiceImpl;
 
+import com.nic.bidder.service.Service.FinClientService;
 import com.nic.bidder.service.Component.SmsGatewayClient;
 import com.nic.bidder.service.Component.SmsProperties;
 import com.nic.bidder.service.Config.Constants;
 import com.nic.bidder.service.DTO.*;
 import com.nic.bidder.service.Entity.Bidder;
-import com.nic.bidder.service.Entity.Master.District;
-import com.nic.bidder.service.Entity.Master.Roles;
-import com.nic.bidder.service.Entity.Master.States;
 import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Exception.*;
 import com.nic.bidder.service.Repository.BidderRepository;
-import com.nic.bidder.service.Repository.Master.DistrictRepository;
-import com.nic.bidder.service.Repository.Master.RolesRepository;
-import com.nic.bidder.service.Repository.Master.StatesRepository;
 import com.nic.bidder.service.Repository.UsersRepository;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
@@ -50,10 +45,8 @@ public class AuthServiceImpl implements AuthService {
     private final UsersRepository usersRepository;
     private final StringRedisTemplate redis;
     private final CommonUtilityService commonUtilityService;
-    private final RolesRepository rolesRepository;
-    private final StatesRepository statesRepository;
-    private final DistrictRepository districtRepository;
     private final BidderRepository bidderRepository;
+    private final FinClientService finClientService;
     private final JwtUtil jwtUtil;
     private final ObjectMapper mapper;
     private final Validator validator;
@@ -207,21 +200,6 @@ public class AuthServiceImpl implements AuthService {
             return ApiResponse.badRequest("Mobile number is not verified. Please verify OTP first.");
         }
 
-        Optional<States> state = statesRepository.findByStateLgdCode(dto.getStateLgdCode());
-        if (state.isEmpty()) {
-            return ApiResponse.badRequest("Invalid state code");
-        }
-
-        Optional<District> district = districtRepository.findByDistrictLgdCode(dto.getDistrictLgdCode());
-        if (district.isEmpty()) {
-            return ApiResponse.badRequest("Invalid district code");
-        }
-
-        Optional<Roles> roles = rolesRepository.findById(dto.getRoleId());
-        if (roles.isEmpty()) {
-            return ApiResponse.badRequest("Invalid role id");
-        }
-
         Users user = new Users();
         user.setUserId(generateUserId());
         user.setFirstName(dto.getFirstName().trim());
@@ -229,7 +207,7 @@ public class AuthServiceImpl implements AuthService {
         user.setLastName(dto.getLastName().trim());
         user.setEmailAddress(email);
         user.setContactNumber(mobile);
-        user.setRoleId(roles.get());
+        user.setRoleId(1L);
         user.setUsername(username);
         user.setPasswordHash(passwordHash);
         user.setIsActive(Boolean.TRUE);
@@ -239,9 +217,8 @@ public class AuthServiceImpl implements AuthService {
         Bidder bidder = new Bidder();
         bidder.setUserId(user);
         bidder.setBidderUuid(user.getUserId());
-        bidder.setStateLgdCode(state.get().getStateLgdCode());
-        bidder.setDistrictLgdCode(district.get().getDistrictLgdCode());
-        bidder.setProfileUpdate(false);
+        bidder.setStateLgdCode(finClientService.stateLgd(dto.getStateLgdCode()).getLgdCode());
+        bidder.setDistrictLgdCode(finClientService.districtLgd(dto.getStateLgdCode(), dto.getDistrictLgdCode()).getLgdCode());
         bidderRepository.save(bidder);
         redis.delete(verifiedKey);
 
@@ -375,7 +352,6 @@ public class AuthServiceImpl implements AuthService {
         }
 
         Optional<Bidder> bidder = bidderRepository.findByUserId(user);
-        boolean profileUpdated = bidder.map(Bidder::getProfileUpdate).orElse(false);
 
         String fullName = ((user.getFirstName() == null ? "" : user.getFirstName().trim()) + " " +
                 (user.getLastName() == null ? "" : user.getLastName().trim())).trim();
@@ -383,8 +359,8 @@ public class AuthServiceImpl implements AuthService {
             fullName = user.getUsername();
         }
 
-        Long roleId = user.getRoleId() != null ? user.getRoleId().getId() : null;
-        String roleName = user.getRoleId() != null ? user.getRoleId().getName() : null;
+        Long roleId = finClientService.role(user.getRoleId()).getId();
+        String roleName = finClientService.role(user.getRoleId()).getName();
         String sessionId = this.generateUserId();
 
         String token = jwtUtil.generateToken(
@@ -394,7 +370,6 @@ public class AuthServiceImpl implements AuthService {
                 fullName,
                 roleId,
                 roleName,
-                profileUpdated,
                 sessionId
         );
 
@@ -652,17 +627,16 @@ public class AuthServiceImpl implements AuthService {
             return ApiResponse.unauthorized("User not found");
         }
 
-        Boolean profileUpdate = bidder.getProfileUpdate();
         String fullName = (user.getFirstName()
                 + " "
                 + (user.getMiddleName() != null ? user.getMiddleName() + " " : "")
                 + user.getLastName()).trim();
 
-        Long roleId = user.getRoleId() != null ? user.getRoleId().getId() : null;
-        String roleName = user.getRoleId() != null ? user.getRoleId().getName() : null;
+        Long roleId = finClientService.role(user.getRoleId()).getId();
+        String roleName = finClientService.role(user.getRoleId()).getName();
         String newSessionId = UUID.randomUUID().toString();
         String newToken = jwtUtil.generateToken(
-                username, user.getId(), user.getUserId(), fullName, roleId, roleName, profileUpdate, newSessionId
+                username, user.getId(), user.getUserId(), fullName, roleId, roleName, newSessionId
         );
 
         Instant exp = jwtUtil.extractExpiration(newToken).toInstant();

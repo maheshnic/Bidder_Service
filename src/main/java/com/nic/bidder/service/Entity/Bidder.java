@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "bidder_profile", schema = "public")
+@Table(name = "bidder_details", schema = "public")
 public class Bidder extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -26,22 +26,4 @@ public class Bidder extends BaseEntity {
 
     @Column(name = "district_lgd", nullable = false)
     private Long districtLgdCode;
-
-    @Column(name = "pin_code")
-    private String pinCode;
-
-    @Column(name = "street_name")
-    private String streetName;
-
-    @Column(name = "locality")
-    private String locality;
-
-    @Column(name = "cityname")
-    private String cityName;
-
-    @Column(name = "landmark")
-    private String landmark;
-
-    @Column(name = "profile_update", nullable = false)
-    private Boolean profileUpdate = Boolean.FALSE;
 }

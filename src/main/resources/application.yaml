@@ -5,7 +5,7 @@ app:
     version: ${VERSION}
 
     # for Feign (no leading slash)
-    feign-base-path: ${app.api.raw-prefix}/${app.api.version}
+#    feign-base-path: ${app.api.raw-prefix}/${app.api.version}
 
     # for server context-path (with leading slash)
     servlet-base-path: /${app.api.raw-prefix}/${app.api.version}
@@ -20,7 +20,7 @@ server:
 # Database Configuration
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://10.183.15.150:5432/bidding_portal?currentSchema=public&TimeZone=Asia/Kolkata}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://10.183.15.150:5432/ebg_portal_user?currentSchema=public&TimeZone=Asia/Kolkata}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
   jpa:
@@ -61,21 +61,16 @@ springdoc:
     version: openapi_3_0
 
 # Eureka Configuration for Discovery Client
-eureka:
-  instance:
-    prefer-ip-address: true
-    hostname: bidder-service
-    instance-id: ${spring.application.name}:${server.port}
-  client:
-    register-with-eureka: true
-    fetch-registry: true
-    service-url:
-      defaultZone: http://naming-server:8761/eureka
-
-# Important URL
-security:
-  gateway:
-    url: ${SECURITY_GATEWAY_URL}
+#eureka:
+#  instance:
+#    prefer-ip-address: true
+#    hostname: bidder-service
+#    instance-id: ${spring.application.name}:${server.port}
+#  client:
+#    register-with-eureka: true
+#    fetch-registry: true
+#    service-url:
+#      defaultZone: http://naming-server:8761/eureka
 
 sms:
   url: ${SMS_URL:https://bgw.napix.gov.in/tr/nic-tripura/nictr-sms-gateway-wrapper}
@@ -89,3 +84,8 @@ sms:
   resend-cooldown-seconds: 60
   max-attempts: 5
   attempts-ttl-minutes: 10
+
+# Important URL
+master:
+  gateway:
+    url: http://10.183.9.96:8010

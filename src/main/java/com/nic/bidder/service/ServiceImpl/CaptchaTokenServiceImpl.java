@@ -49,7 +49,7 @@ public class CaptchaTokenServiceImpl implements CaptchaTokenService {
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusSeconds(EXPIRATION_TIME_SECONDS)))
                 .issuer("captcha")
-                .audience().add("candidate-service").and()
+                .audience().add("ebg-bidder-service").and()
                 .signWith(getSigningKey())
                 .compact();
     }
@@ -60,7 +60,7 @@ public class CaptchaTokenServiceImpl implements CaptchaTokenService {
             Claims claims = Jwts.parser()
                     .verifyWith(getSigningKey())
                     .requireIssuer("captcha")
-                    .requireAudience("candidate-service")
+                    .requireAudience("ebg-bidder-service")
                     .build()
                     .parseSignedClaims(token)
                     .getPayload();

@@ -47,7 +47,7 @@ public class Captcha {
     );
 
     // Bright letter colors (like sample)
-    private static final Color[] LETTER_COLORS = new Color[]{
+    private static final Color[] LETTER_COLORS = new Color[] {
             new Color(30, 58, 138),   // indigo
             new Color(79, 70, 229),   // violet
             new Color(13, 148, 136),  // teal
@@ -56,7 +56,7 @@ public class Captcha {
     };
 
     // Pastel accents for lines & confetti
-    private static final Color[] PASTELS = new Color[]{
+    private static final Color[] PASTELS = new Color[] {
             new Color(219, 234, 254), // blue-100
             new Color(224, 231, 255), // indigo-100
             new Color(207, 250, 254), // cyan-100

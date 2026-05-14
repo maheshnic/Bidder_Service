@@ -1,7 +1,6 @@
 package com.nic.bidder.service.Entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.nic.bidder.service.Entity.Master.Roles;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -33,9 +32,8 @@ public class Users extends BaseEntity {
     @Column(name = "email_address", unique = true, nullable = false)
     private String emailAddress;
 
-    @ManyToOne
-    @JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)
-    private Roles roleId;
+    @Column(name = "role_id", nullable = false)
+    private Long roleId;
 
     @JsonIgnore
     @Column(name = "password_hash")

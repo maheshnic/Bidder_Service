@@ -3,13 +3,9 @@ package com.nic.bidder.service.Controller;
 import com.nic.bidder.service.Config.Captcha;
 import com.nic.bidder.service.DTO.*;
 import com.nic.bidder.service.DTO.Payload.CaptchaPayload;
-import com.nic.bidder.service.Entity.Master.District;
-import com.nic.bidder.service.Entity.Master.Roles;
-import com.nic.bidder.service.Entity.Master.States;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.CaptchaTokenService;
-import com.nic.bidder.service.Service.MasterService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -18,8 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/public")
 @RequiredArgsConstructor
@@ -27,7 +21,6 @@ public class PublicController {
 
     private final Captcha captcha;
     private final AuthService authService;
-    private final MasterService masterService;
     private final CaptchaTokenService captchaTokenService;
 
     /// Captcha API----------------
@@ -43,30 +36,6 @@ public class PublicController {
         String token = captchaTokenService.generateCaptchaToken(captchaText);
 
         return ApiResponse.success("SUCCESS", new CaptchaPayload(imageBase64, token));
-    }
-
-    /// Master APIs----------------
-
-    @Operation(tags = "Role APIs")
-    @GetMapping("master/roles")
-    public ResponseEntity<ApiResponse<List<Roles>>> getAllRoles(@RequestHeader("X-Encrypted") String encryptedFlag) {
-        authService.requireEncrypted(encryptedFlag);
-        return ApiResponse.success("Roles fetched successfully", masterService.getAllRoles());
-    }
-
-    @Operation(tags = "State APIs")
-    @GetMapping("master/states")
-    public ResponseEntity<ApiResponse<List<States>>> getAllStates(@RequestHeader("X-Encrypted") String encryptedFlag) {
-        authService.requireEncrypted(encryptedFlag);
-        return ApiResponse.success("States fetched successfully", masterService.getAllStates());
-    }
-
-    @Operation(tags = "District APIs")
-    @GetMapping("master/{state_lgd}/districts")
-    public ResponseEntity<ApiResponse<List<District>>> getAllDistricts(@PathVariable Long state_lgd,
-                                                                       @RequestHeader("X-Encrypted") String encryptedFlag) {
-        authService.requireEncrypted(encryptedFlag);
-        return ApiResponse.success("Districts fetched successfully", masterService.getDistrictList(state_lgd));
     }
 
     /// Bidder Registration APIs----------------

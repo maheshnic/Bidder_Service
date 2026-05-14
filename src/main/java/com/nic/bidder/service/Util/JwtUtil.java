@@ -95,7 +95,6 @@ public class JwtUtil {
                                 String name,
                                 Long roleId,
                                 String roleName,
-                                Boolean isUpdate,
                                 String sessionId) {
 
         Instant now = Instant.now();
@@ -111,7 +110,6 @@ public class JwtUtil {
                 .claim("uname", name)
                 .claim("rid", roleId)
                 .claim("rname", roleName)
-                .claim("profile_update", isUpdate)
                 .claim("sid", sessionId)
                 .signWith(key(), Jwts.SIG.HS256)
                 .compact();
