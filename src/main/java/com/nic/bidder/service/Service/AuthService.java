@@ -35,11 +35,13 @@ public interface AuthService {
 
     Users getUserDetails(Long userId, String uuid);
 
-    String generateUserId();
+    String generateUUId();
 
     Bidder getBidder(Users identifier);
 
     String maskMobile(String mobile);
 
     String extractToken(String authorizationHeader);
+
+    String sha256(String input);
 }

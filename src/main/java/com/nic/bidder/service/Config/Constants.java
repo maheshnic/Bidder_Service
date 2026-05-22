@@ -10,6 +10,10 @@ public final class Constants {
     public static final String OTP_LIMIT = "BIDDER_USERNAME_OTP_LIMIT:";
     public static final int VERIFIED_TTL_MIN  = 15;
     public static final String REDIS_PASSWORD_OTP_LIMIT_PREFIX = "password_otp_limit:";
+    public static final String EBG_MOBILE_OTP = "EBG_REGISTRATION_MOBILE_OTP:";
+    public static final String EBG_MOBILE_OTP_ATTEMPTS = "EBG_REGISTRATION_MOBILE_OTP_ATTEMPTS:";
+    public static final String EBG_MOBILE_OTP_LAST_SENT = "EBG_REGISTRATION_MOBILE_OTP_LAST_SENT:";
+    public static final String EBG_MOBILE_VERIFIED = "EBG_REGISTRATION_MOBILE_VERIFIED:";
 
     // SMS Constants
     public static final String SMS_TEMPLATE_ID = "1007161778749386892";

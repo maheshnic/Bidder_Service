@@ -9,4 +9,7 @@ public interface FinClientService {
     MasterDistrictDTO districtLgd(Long stateLgdCode, Long districtLgdCode);
     MasterDepartmentDTO departmentId(Long identifier);
     MasterSubDistrictDTO subDistrictLgd(Long subDistrictLgdId);
+    MasterBidderClassDTO getClassById(Long classId);
+    MasterAppliedAsDTO getAppliedAsById(Long appliedAsId);
+    MasterNatureOfEntityDTO getNatureOfEntityById(Long entityId);
 }

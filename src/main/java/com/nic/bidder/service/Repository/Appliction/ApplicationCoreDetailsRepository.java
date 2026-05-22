@@ -1,0 +1,37 @@
+package com.nic.bidder.service.Repository.Appliction;
+
+import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
+import com.nic.bidder.service.Entity.Users;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface ApplicationCoreDetailsRepository extends JpaRepository<ApplicationCoreDetails, Long> {
+
+    @Query("""
+            select a from ApplicationCoreDetails a
+            where a.userId = :user
+              and a.userUuid = :userUuid
+              and (:applicationUuid is null or a.applicationUuid = :applicationUuid)
+            """)
+    Optional<ApplicationCoreDetails> findByUserAndUuidAndApplicationUuid(@Param("user") Users user,
+                                                                         @Param("userUuid") String userUuid,
+                                                                         @Param("applicationUuid") String applicationUuid);
+
+    @Query("""
+            select a from ApplicationCoreDetails a
+            where a.userId = :user
+              and a.userUuid = :userUuid
+              and (a.isSubmitted = false or a.isSubmitted is null)
+            order by a.id desc
+            """)
+    List<ApplicationCoreDetails> findLatestDraftByUser(@Param("user") Users user,
+                                                       @Param("userUuid") String userUuid,
+                                                       Pageable pageable);
+}

@@ -201,7 +201,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         Users user = new Users();
-        user.setUserId(generateUserId());
+        user.setUserId(generateUUId());
         user.setFirstName(dto.getFirstName().trim());
         user.setMiddleName(dto.getMiddleName() != null ? dto.getMiddleName().trim() : null);
         user.setLastName(dto.getLastName().trim());
@@ -268,7 +268,8 @@ public class AuthServiceImpl implements AuthService {
         return m;
     }
 
-    private static String sha256(String input) {
+    @Override
+    public String sha256(String input) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] d = md.digest(input.getBytes(StandardCharsets.UTF_8));
@@ -361,7 +362,7 @@ public class AuthServiceImpl implements AuthService {
 
         Long roleId = finClientService.role(user.getRoleId()).getId();
         String roleName = finClientService.role(user.getRoleId()).getName();
-        String sessionId = this.generateUserId();
+        String sessionId = this.generateUUId();
 
         String token = jwtUtil.generateToken(
                 user.getUsername(),
@@ -454,7 +455,7 @@ public class AuthServiceImpl implements AuthService {
         commonUtilityService.incrementRateLimit(rateLimitKey);
 
         String otp = commonUtilityService.generateOTP();
-        String token = this.generateUserId();
+        String token = this.generateUUId();
         String redisKey = "pwd_reset:" + token;
 
         Map<String, String> resetData = new HashMap<>();
@@ -665,7 +666,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public String generateUserId() {
+    public String generateUUId() {
         return UUID.randomUUID().toString().replace("-", "");
     }
 

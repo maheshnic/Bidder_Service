@@ -73,4 +73,40 @@ public class FinClientServiceImpl implements FinClientService {
         }
         return subDistrictLgd;
     }
+
+    @Override
+    public MasterBidderClassDTO getClassById(Long classId) {
+        if (classId == null) {
+            throw new BadRequestException("Class Id is required");
+        }
+        MasterBidderClassDTO masterBidderClassDTO = finClientMaster.getClassById(classId);
+        if (masterBidderClassDTO == null) {
+            throw new ResourceNotFoundException("Class Id not found");
+        }
+        return masterBidderClassDTO;
+    }
+
+    @Override
+    public MasterAppliedAsDTO getAppliedAsById(Long appliedAsId) {
+        if (appliedAsId == null) {
+            throw new BadRequestException("Applied As Id is required");
+        }
+        MasterAppliedAsDTO masterAppliedAsDTO = finClientMaster.getAppliedAsById(appliedAsId);
+        if (masterAppliedAsDTO == null) {
+            throw new ResourceNotFoundException("Applied As Id not found");
+        }
+        return masterAppliedAsDTO;
+    }
+
+    @Override
+    public MasterNatureOfEntityDTO getNatureOfEntityById(Long entityId) {
+        if (entityId == null) {
+            throw new BadRequestException("Entity Id is required");
+        }
+        MasterNatureOfEntityDTO masterNatureOfEntityDTO = finClientMaster.getNatureOfEntityById(entityId);
+        if (masterNatureOfEntityDTO == null) {
+            throw new ResourceNotFoundException("Applied As Id not found");
+        }
+        return masterNatureOfEntityDTO;
+    }
 }

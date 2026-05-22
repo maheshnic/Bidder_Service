@@ -1,5 +1,6 @@
 package com.nic.bidder.service.Util;
 
+import com.nic.bidder.service.Exception.BadRequestException;
 import com.nic.bidder.service.Exception.OtpGatewayException;
 import com.nic.bidder.service.Exception.UserNotFoundException;
 import com.nic.bidder.service.Response.ApiResponse;
@@ -28,6 +29,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiResponse<Object>> handleIllegalArgument(IllegalArgumentException ex) {
         log.warn("Illegal argument: {}", ex.getMessage(), ex);
+        return ApiResponse.badRequest(ex.getMessage());
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ApiResponse<Object>> handleBadRequest(BadRequestException ex) {
+        log.warn("Bad request: {}", ex.getMessage());
         return ApiResponse.badRequest(ex.getMessage());
     }
 

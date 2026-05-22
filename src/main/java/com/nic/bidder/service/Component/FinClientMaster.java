@@ -23,4 +23,13 @@ public interface FinClientMaster {
 
     @GetMapping("sub-district/{sub_district_lgd}")
     MasterSubDistrictDTO getSubDistrictId(@PathVariable("sub_district_lgd") Long subDistrictLgdId);
+
+    @GetMapping("class/{classId}")
+    MasterBidderClassDTO getClassById(@PathVariable Long classId);
+
+    @GetMapping("nature-of-entity/{entityId}")
+    MasterNatureOfEntityDTO getNatureOfEntityById(@PathVariable Long entityId);
+
+    @GetMapping("applied-as/{appliedAsId}")
+    MasterAppliedAsDTO getAppliedAsById(@PathVariable Long appliedAsId);
 }
