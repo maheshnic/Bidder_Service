@@ -49,4 +49,35 @@ public class CommonUtilityServiceImpl implements CommonUtilityService {
             redisTemplate.opsForValue().increment(rateLimitKey);
         }
     }
+
+    @Override
+    public ResponseEntity<ApiResponse<Object>> validateOtpState(String otpKey, String attemptsKey, int maxAttempts) {
+        String storedOtpHash = redisTemplate.opsForValue().get(otpKey);
+        if (storedOtpHash == null || storedOtpHash.isBlank()) {
+            return ApiResponse.badRequest("OTP expired or invalid. Please request a new OTP.");
+        }
+
+        String attemptsStr = redisTemplate.opsForValue().get(attemptsKey);
+        int attempts = attemptsStr != null ? Integer.parseInt(attemptsStr) : 0;
+        if (attempts >= maxAttempts) {
+            Long ttl = redisTemplate.getExpire(attemptsKey, TimeUnit.MINUTES);
+            return ApiResponse.badRequest(
+                    ttl != null && ttl > 0
+                            ? "Maximum OTP attempts reached. Please try again after " + ttl + " minute(s)."
+                            : "Maximum OTP attempts reached. Please request a new OTP.");
+        }
+        return null;
+    }
+
+    @Override
+    public void incrementOtpAttempts(String attemptsKey, int attemptsTtlMinutes) {
+        String attemptsStr = redisTemplate.opsForValue().get(attemptsKey);
+        int attempts = attemptsStr != null ? Integer.parseInt(attemptsStr) : 0;
+
+        if (attempts == 0) {
+            redisTemplate.opsForValue().set(attemptsKey, "1", attemptsTtlMinutes, TimeUnit.MINUTES);
+        } else {
+            redisTemplate.opsForValue().increment(attemptsKey);
+        }
+    }
 }

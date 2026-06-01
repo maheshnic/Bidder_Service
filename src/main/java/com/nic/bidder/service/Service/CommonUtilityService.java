@@ -24,4 +24,16 @@ public interface CommonUtilityService {
      * @param rateLimitKey Redis key for rate limiting
      */
     void incrementRateLimit(String rateLimitKey);
+
+    /**
+     * Validate OTP state in Redis before comparing the provided OTP.
+     * Returns bad request response when the OTP is missing or attempts are exhausted.
+     * Returns null when verification can continue.
+     */
+    ResponseEntity<ApiResponse<Object>> validateOtpState(String otpKey, String attemptsKey, int maxAttempts);
+
+    /**
+     * Record a failed OTP attempt, creating the attempts counter with TTL on first failure.
+     */
+    void incrementOtpAttempts(String attemptsKey, int attemptsTtlMinutes);
 }

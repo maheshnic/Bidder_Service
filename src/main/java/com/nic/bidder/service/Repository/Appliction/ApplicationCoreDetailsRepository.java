@@ -34,4 +34,6 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
     List<ApplicationCoreDetails> findLatestDraftByUser(@Param("user") Users user,
                                                        @Param("userUuid") String userUuid,
                                                        Pageable pageable);
+
+    boolean existsByPanNumber(String panNumber);
 }

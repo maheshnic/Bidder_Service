@@ -146,28 +146,17 @@ public class AuthServiceImpl implements AuthService {
         final String attemptsKey = Constants.OTP_ATTEMPTS + mobile;
         final String verifiedKey = Constants.OTP_VERIFIED + mobile;
 
+        ResponseEntity<ApiResponse<Object>> otpStateResponse =
+                commonUtilityService.validateOtpState(otpKey, attemptsKey, smsProps.getMaxAttempts());
+        if (otpStateResponse != null) {
+            return otpStateResponse;
+        }
+
         String storedOtpHash = redis.opsForValue().get(otpKey);
-        if (storedOtpHash == null || storedOtpHash.isBlank()) {
-            return ApiResponse.badRequest("OTP expired or invalid. Please request a new OTP.");
-        }
-
-        String attemptsStr = redis.opsForValue().get(attemptsKey);
-        int attempts = attemptsStr != null ? Integer.parseInt(attemptsStr) : 0;
-        if (attempts >= smsProps.getMaxAttempts()) {
-            Long ttl = redis.getExpire(attemptsKey, TimeUnit.MINUTES);
-            return ApiResponse.badRequest(
-                    ttl != null && ttl > 0
-                            ? "Maximum OTP attempts reached. Please try again after " + ttl + " minute(s)."
-                            : "Maximum OTP attempts reached. Please request a new OTP.");
-        }
-
         String providedOtpHash = sha256(otp.trim());
+        assert storedOtpHash != null;
         if (!storedOtpHash.equals(providedOtpHash)) {
-            if (attempts == 0) {
-                redis.opsForValue().set(attemptsKey, "1", smsProps.getAttemptsTtlMinutes(), TimeUnit.MINUTES);
-            } else {
-                redis.opsForValue().increment(attemptsKey);
-            }
+            commonUtilityService.incrementOtpAttempts(attemptsKey, smsProps.getAttemptsTtlMinutes());
             return ApiResponse.badRequest("Invalid OTP");
         }
 

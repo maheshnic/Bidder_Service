@@ -25,10 +25,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -64,11 +67,24 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         }
 
         Users user = authService.getUserDetails(userId, uuid);
+        String mobile = normalizeIndianMobile(dto.getMobileNumber());
+        String verifiedKey = Constants.EBG_MOBILE_VERIFIED + ebgMobileOtpKeySuffix(user, mobile);
+        if (redis.opsForValue().get(verifiedKey) == null) {
+            return ApiResponse.badRequest("Mobile number is not verified. Please verify OTP first.");
+        }
+
+        if (applicationCoreDetailsRepository.existsByPanNumber(dto.getPanNumber())) {
+            return ApiResponse.badRequest("PAN number already exists.");
+        }
+
+        Long classOfContractorId = finClientService.getClassById(dto.getClassOfContractor()).getId();
+
         ApplicationCoreDetails applicationCoreDetails = new ApplicationCoreDetails();
         applicationCoreDetails.setUserId(user);
         applicationCoreDetails.setUserUuid(uuid);
         applicationCoreDetails.setApplicationUuid(authService.generateUUId());
-        applicationCoreDetails.setClassOfContractor(finClientService.getClassById(dto.getClassOfContractor()).getId());
+        applicationCoreDetails.setApplicationNo(generateApplicationNo());
+        applicationCoreDetails.setClassOfContractor(classOfContractorId);
         applicationCoreDetails.setApplicantName(trim(dto.getApplicantName()));
         applicationCoreDetails.setDateOfBirth(dto.getDateOfBirth());
         applicationCoreDetails.setFatherName(trimToNull(dto.getFatherName()));
@@ -81,10 +97,16 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         applicationCoreDetails.setRegistrationNo(trimToNull(dto.getRegistrationNo()));
         applicationCoreDetails.setIsOutsideTripura(Boolean.TRUE.equals(dto.getIsOutsideTripura()));
         applicationCoreDetails.setHasPowerOfAttorney(Boolean.TRUE.equals(dto.getHasPowerOfAttorney()));
+        applicationCoreDetails.setMobileNumber(mobile);
+        applicationCoreDetails.setEmailAddress(normalizeEmail(dto.getEmailAddress()));
 
         applicationCoreDetailsRepository.save(applicationCoreDetails);
 
-        return ApiResponse.created("Application core details saved in Draft successfully");
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("applicationNo", applicationCoreDetails.getApplicationNo());
+        response.put("applicationUuid", applicationCoreDetails.getApplicationUuid());
+
+        return ApiResponse.created("Application core details saved in Draft successfully", response);
     }
 
     private void normalizeApplicationCoreDetails(ApplicationCoreDetailsDTO dto) {
@@ -95,6 +117,8 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         dto.setTradeLicenceNo(trimToNull(dto.getTradeLicenceNo()));
         dto.setGstNumber(uppercaseTrimToNull(dto.getGstNumber()));
         dto.setRegistrationNo(trimToNull(dto.getRegistrationNo()));
+        dto.setMobileNumber(trim(dto.getMobileNumber()));
+        dto.setEmailAddress(trimToNull(dto.getEmailAddress()));
     }
 
     private String uppercaseTrim(String value) {
@@ -117,6 +141,18 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
             return null;
         }
         return value.trim();
+    }
+
+    private String normalizeEmail(String email) {
+        String trimmed = trimToNull(email);
+        return trimmed == null ? null : trimmed.toLowerCase(Locale.ROOT);
+    }
+
+    private String generateApplicationNo() {
+        String timestamp = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        int suffix = ThreadLocalRandom.current().nextInt(1000, 10000);
+        return "APP-" + timestamp + "-" + suffix;
     }
 
     @Override
@@ -185,27 +221,16 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         String attemptsKey = Constants.EBG_MOBILE_OTP_ATTEMPTS + keySuffix;
         String verifiedKey = Constants.EBG_MOBILE_VERIFIED + keySuffix;
 
+        ResponseEntity<ApiResponse<Object>> otpStateResponse =
+                commonUtilityService.validateOtpState(otpKey, attemptsKey, smsProps.getMaxAttempts());
+        if (otpStateResponse != null) {
+            return otpStateResponse;
+        }
+
         String storedOtpHash = redis.opsForValue().get(otpKey);
-        if (storedOtpHash == null || storedOtpHash.isBlank()) {
-            return ApiResponse.badRequest("OTP expired or invalid. Please request a new OTP.");
-        }
-
-        String attemptsStr = redis.opsForValue().get(attemptsKey);
-        int attempts = attemptsStr != null ? Integer.parseInt(attemptsStr) : 0;
-        if (attempts >= smsProps.getMaxAttempts()) {
-            Long ttl = redis.getExpire(attemptsKey, TimeUnit.MINUTES);
-            return ApiResponse.badRequest(
-                    ttl != null && ttl > 0
-                            ? "Maximum OTP attempts reached. Please try again after " + ttl + " minute(s)."
-                            : "Maximum OTP attempts reached. Please request a new OTP.");
-        }
-
+        assert storedOtpHash != null;
         if (!storedOtpHash.equals(authService.sha256(otp))) {
-            if (attempts == 0) {
-                redis.opsForValue().set(attemptsKey, "1", smsProps.getAttemptsTtlMinutes(), TimeUnit.MINUTES);
-            } else {
-                redis.opsForValue().increment(attemptsKey);
-            }
+            commonUtilityService.incrementOtpAttempts(attemptsKey, smsProps.getAttemptsTtlMinutes());
             return ApiResponse.badRequest("Invalid OTP");
         }
 

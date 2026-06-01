@@ -28,6 +28,9 @@ public class ApplicationCoreDetails extends BaseEntity {
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;
 
+    @Column(name = "application_no", nullable = false)
+    private String applicationNo;
+
     @Column(name = "class_of_contractor")
     private Long classOfContractor;
 
