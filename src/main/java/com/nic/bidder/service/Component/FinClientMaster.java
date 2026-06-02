@@ -5,7 +5,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(name = "EBG-Master", url = "${master.gateway.url}", path = "/api/v1/master/public")
+@FeignClient(name = "MASTER-SERVICE", contextId = "MasterClient", path = "${app.api.feign-base-path}/master/public")
 public interface FinClientMaster {
 
     @GetMapping("role/{role_id}")
