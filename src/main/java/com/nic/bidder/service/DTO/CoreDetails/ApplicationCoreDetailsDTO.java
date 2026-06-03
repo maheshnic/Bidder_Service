@@ -1,5 +1,6 @@
-package com.nic.bidder.service.DTO;
+package com.nic.bidder.service.DTO.CoreDetails;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,13 +33,8 @@ public class ApplicationCoreDetailsDTO {
     @NotNull(message = "Nature of entity is required")
     private Long natureOfEntity;
 
-    @NotBlank(message = "Firm name is required")
-    private String firmName;
-
-    private Long appliedAs;
-
-    @Size(max = 20, message = "Trade licence number must be at most 20 characters")
-    private String tradeLicenceNo;
+    @Valid
+    private EntityDetailsDTO entityDetails;
 
     @Pattern(
             regexp = "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
@@ -46,12 +42,15 @@ public class ApplicationCoreDetailsDTO {
     )
     private String gstNumber;
 
-    @Size(max = 20, message = "Registration number must be at most 20 characters")
-    private String registrationNo;
-
     private Boolean isOutsideTripura;
 
+    @Valid
+    private OfficeAddressDTO officeAddress;
+
     private Boolean hasPowerOfAttorney;
+
+    @Valid
+    private PowerOfAttorneyDTO powerOfAttorney;
 
     @NotBlank(message = "Mobile number is required")
     @Pattern(regexp = "^(\\+91|0)?[6-9][0-9]{9}$", message = "Enter valid 10-digit mobile number")

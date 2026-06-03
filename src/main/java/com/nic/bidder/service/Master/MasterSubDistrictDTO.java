@@ -8,7 +8,7 @@ import lombok.Data;
 public class MasterSubDistrictDTO {
     private Long id;
     private String subDistrictEnglishName;
-    private String subDistrictLocalName;
+    private Long subDistrictVersion;
     private Long subDistrictLgdCode;
     private Long districtLgdCode;
     private Boolean isActive;

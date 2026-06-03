@@ -1,0 +1,34 @@
+package com.nic.bidder.service.DTO.CoreDetails;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class OfficeAddressDTO {
+
+    private Long stateLgdCode;
+    private Long districtLgdCode;
+    private Long subDistrictLgdCode;
+    private String locationType;
+    private String block;
+    private String municipalityCorporation;
+    private String municipality;
+    private String nagarPanchayat;
+    private String adcBlock;
+    private String villageCouncil;
+    private String ward;
+    private String gramPanchayat;
+    private String habitatAreaHouse;
+    private String policeStation;
+    private String postOffice;
+    private String townVillageWard;
+    private String flatStreetArea;
+    private String pinCode;
+    private boolean isAddressSame;
+    private String headOfficeAddress;
+}

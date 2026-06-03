@@ -75,6 +75,18 @@ public class FinClientServiceImpl implements FinClientService {
     }
 
     @Override
+    public MasterLocationType getLocationTypeById(Long location_type_id) {
+        if (location_type_id == null) {
+            throw new BadRequestException("Location Type is required");
+        }
+        MasterLocationType locationType = finClientMaster.getLocationTypeById(location_type_id);
+        if (locationType == null) {
+            throw new ResourceNotFoundException("Location Type not found");
+        }
+        return locationType;
+    }
+
+    @Override
     public MasterBidderClassDTO getClassById(Long classId) {
         if (classId == null) {
             throw new BadRequestException("Class Id is required");

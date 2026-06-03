@@ -1,6 +1,6 @@
 package com.nic.bidder.service.Controller;
 
-import com.nic.bidder.service.DTO.ApplicationCoreDetailsDTO;
+import com.nic.bidder.service.DTO.CoreDetails.ApplicationCoreDetailsDTO;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;

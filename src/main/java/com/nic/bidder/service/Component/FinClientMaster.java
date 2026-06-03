@@ -18,6 +18,9 @@ public interface FinClientMaster {
     MasterDistrictDTO getDistrictId(@PathVariable("state_lgd") Long stateLgdId,
                                     @PathVariable("district_lgd") Long districtLgdId);
 
+    @GetMapping("location-type/{location_type_id}")
+    MasterLocationType getLocationTypeById(@PathVariable Long location_type_id);
+
     @GetMapping("department/{identifier}")
     MasterDepartmentDTO getDepartmentId(@PathVariable Long identifier);
 

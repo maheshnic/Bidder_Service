@@ -35,5 +35,5 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
                                                        @Param("userUuid") String userUuid,
                                                        Pageable pageable);
 
-    boolean existsByPanNumber(String panNumber);
+    boolean existsByPanNumberIgnoreCase(String panNumber);
 }

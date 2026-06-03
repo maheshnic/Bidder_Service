@@ -3,13 +3,23 @@ package com.nic.bidder.service.ServiceImpl;
 import com.nic.bidder.service.Component.SmsGatewayClient;
 import com.nic.bidder.service.Component.SmsProperties;
 import com.nic.bidder.service.Config.Constants;
-import com.nic.bidder.service.DTO.ApplicationCoreDetailsDTO;
+import com.nic.bidder.service.DTO.CoreDetails.ApplicationCoreDetailsDTO;
+import com.nic.bidder.service.DTO.CoreDetails.EntityDetailsDTO;
+import com.nic.bidder.service.DTO.CoreDetails.OfficeAddressDTO;
+import com.nic.bidder.service.DTO.CoreDetails.PowerOfAttorneyDTO;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
+import com.nic.bidder.service.Entity.Application.OfficeAddressDetails;
+import com.nic.bidder.service.Entity.Application.PowerOfAttorneyDetails;
 import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Exception.BadRequestException;
 import com.nic.bidder.service.Repository.Appliction.ApplicationCoreDetailsRepository;
+import com.nic.bidder.service.Repository.Appliction.OfficeAddressDetailsRepository;
+import com.nic.bidder.service.Repository.Appliction.PowerOfAttorneyDetailsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
+import com.nic.bidder.service.Master.MasterDistrictDTO;
+import com.nic.bidder.service.Master.MasterStateDTO;
+import com.nic.bidder.service.Master.MasterSubDistrictDTO;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.CommonUtilityService;
 import com.nic.bidder.service.Service.EBGRegistrationService;
@@ -23,6 +33,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
@@ -39,7 +50,11 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class EBGRegistrationServiceImpl implements EBGRegistrationService {
 
+    private static final Long TRIPURA_STATE_LGD_CODE = 16L;
+
     private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
+    private final PowerOfAttorneyDetailsRepository powerOfAttorneyDetailsRepository;
+    private final OfficeAddressDetailsRepository officeAddressDetailsRepository;
     private final AuthService authService;
     private final FinClientService finClientService;
     private final CommonUtilityService commonUtilityService;
@@ -61,6 +76,10 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
 
         normalizeApplicationCoreDetails(dto);
 
+        if (!Boolean.TRUE.equals(dto.getHasPowerOfAttorney())) {
+            dto.setPowerOfAttorney(null);
+        }
+
         Set<ConstraintViolation<ApplicationCoreDetailsDTO>> violations = validator.validate(dto);
         if (!violations.isEmpty()) {
             return ApiResponse.badRequest(ValidationUtil.getFirstErrorMessage(violations));
@@ -73,11 +92,48 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
             return ApiResponse.badRequest("Mobile number is not verified. Please verify OTP first.");
         }
 
-        if (applicationCoreDetailsRepository.existsByPanNumber(dto.getPanNumber())) {
+        if (dto.getEntityDetails() == null) {
+            return ApiResponse.badRequest("Entity details are required.");
+        }
+        if (dto.getOfficeAddress() == null) {
+            return ApiResponse.badRequest("Office address details are required.");
+        }
+        if (Boolean.TRUE.equals(dto.getHasPowerOfAttorney()) && dto.getPowerOfAttorney() == null) {
+            return ApiResponse.badRequest("Power of attorney details are required.");
+        }
+        if (Boolean.TRUE.equals(dto.getIsOutsideTripura())) {
+            ResponseEntity<ApiResponse<Object>> officeValidationResponse = validateOutsideTripuraOfficeAddress(dto.getOfficeAddress());
+            if (officeValidationResponse != null) {
+                return officeValidationResponse;
+            }
+        } else {
+            ResponseEntity<ApiResponse<Object>> officeValidationResponse = validateTripuraOfficeAddress(dto.getOfficeAddress());
+            if (officeValidationResponse != null) {
+                return officeValidationResponse;
+            }
+        }
+
+        if (applicationCoreDetailsRepository.existsByPanNumberIgnoreCase(dto.getPanNumber())) {
             return ApiResponse.badRequest("PAN number already exists.");
         }
 
         Long classOfContractorId = finClientService.getClassById(dto.getClassOfContractor()).getId();
+        Long natureOfEntityId = finClientService.getNatureOfEntityById(dto.getNatureOfEntity()).getId();
+        EntityDetailsDTO entityDetails = dto.getEntityDetails();
+        boolean isIndividualEntity = isIndividualEntity(natureOfEntityId);
+
+        if (isIndividualEntity) {
+            if (entityDetails.getAppliedAs() == null) {
+                return ApiResponse.badRequest("Applied as is required for Individual entity.");
+            }
+            if (isBlank(entityDetails.getTradeLicenceNo())) {
+                return ApiResponse.badRequest("Trade licence number is required for Individual entity.");
+            }
+        } else {
+            if (isBlank(entityDetails.getRegistrationNo())) {
+                return ApiResponse.badRequest("Registration number is required for this entity type.");
+            }
+        }
 
         ApplicationCoreDetails applicationCoreDetails = new ApplicationCoreDetails();
         applicationCoreDetails.setUserId(user);
@@ -89,22 +145,29 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         applicationCoreDetails.setDateOfBirth(dto.getDateOfBirth());
         applicationCoreDetails.setFatherName(trimToNull(dto.getFatherName()));
         applicationCoreDetails.setPanNumber(trim(dto.getPanNumber()));
-        applicationCoreDetails.setNatureOfEntity(finClientService.getNatureOfEntityById(dto.getNatureOfEntity()).getId());
-        applicationCoreDetails.setFirmName(trim(dto.getFirmName()));
-        applicationCoreDetails.setAppliedAs(finClientService.getAppliedAsById(dto.getAppliedAs()).getId());
-        applicationCoreDetails.setTradeLicenceNo(trimToNull(dto.getTradeLicenceNo()));
+        applicationCoreDetails.setNatureOfEntity(natureOfEntityId);
+        applicationCoreDetails.setContractorOrFirmName(trim(entityDetails.getContractorOrFirmName()));
+        applicationCoreDetails.setAppliedAs(isIndividualEntity ? entityDetails.getAppliedAs() : null);
+        applicationCoreDetails.setTradeLicenceNo(isIndividualEntity ? trimToNull(entityDetails.getTradeLicenceNo()) : null);
         applicationCoreDetails.setGstNumber(trimToNull(dto.getGstNumber()));
-        applicationCoreDetails.setRegistrationNo(trimToNull(dto.getRegistrationNo()));
+        applicationCoreDetails.setRegistrationNo(isIndividualEntity ? null : trimToNull(entityDetails.getRegistrationNo()));
         applicationCoreDetails.setIsOutsideTripura(Boolean.TRUE.equals(dto.getIsOutsideTripura()));
         applicationCoreDetails.setHasPowerOfAttorney(Boolean.TRUE.equals(dto.getHasPowerOfAttorney()));
         applicationCoreDetails.setMobileNumber(mobile);
         applicationCoreDetails.setEmailAddress(normalizeEmail(dto.getEmailAddress()));
 
-        applicationCoreDetailsRepository.save(applicationCoreDetails);
+        try {
+            applicationCoreDetails = applicationCoreDetailsRepository.save(applicationCoreDetails);
+            officeAddressDetailsRepository.save(buildOfficeAddressDetails(applicationCoreDetails, dto.getOfficeAddress(), dto));
+            if (Boolean.TRUE.equals(dto.getHasPowerOfAttorney())) {
+                powerOfAttorneyDetailsRepository.save(buildPowerOfAttorneyDetails(applicationCoreDetails, dto.getPowerOfAttorney()));
+            }
+        } catch (DataIntegrityViolationException ex) {
+            return ApiResponse.badRequest("PAN number already exists.");
+        }
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("applicationNo", applicationCoreDetails.getApplicationNo());
-        response.put("applicationUuid", applicationCoreDetails.getApplicationUuid());
 
         return ApiResponse.created("Application core details saved in Draft successfully", response);
     }
@@ -113,12 +176,323 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         dto.setApplicantName(trim(dto.getApplicantName()));
         dto.setFatherName(trimToNull(dto.getFatherName()));
         dto.setPanNumber(uppercaseTrim(dto.getPanNumber()));
-        dto.setFirmName(trim(dto.getFirmName()));
-        dto.setTradeLicenceNo(trimToNull(dto.getTradeLicenceNo()));
         dto.setGstNumber(uppercaseTrimToNull(dto.getGstNumber()));
-        dto.setRegistrationNo(trimToNull(dto.getRegistrationNo()));
         dto.setMobileNumber(trim(dto.getMobileNumber()));
         dto.setEmailAddress(trimToNull(dto.getEmailAddress()));
+
+        if (dto.getEntityDetails() != null) {
+            dto.getEntityDetails().setContractorOrFirmName(trim(dto.getEntityDetails().getContractorOrFirmName()));
+            dto.getEntityDetails().setRegistrationNo(trimToNull(dto.getEntityDetails().getRegistrationNo()));
+            dto.getEntityDetails().setTradeLicenceNo(trimToNull(dto.getEntityDetails().getTradeLicenceNo()));
+        }
+
+        if (dto.getOfficeAddress() != null) {
+            if (!Boolean.TRUE.equals(dto.getIsOutsideTripura())) {
+                dto.getOfficeAddress().setStateLgdCode(TRIPURA_STATE_LGD_CODE);
+            } else {
+                clearInsideTripuraOfficeFields(dto.getOfficeAddress());
+            }
+            dto.getOfficeAddress().setLocationType(trimToNull(dto.getOfficeAddress().getLocationType()));
+            dto.getOfficeAddress().setBlock(trimToNull(dto.getOfficeAddress().getBlock()));
+            dto.getOfficeAddress().setMunicipalityCorporation(trimToNull(dto.getOfficeAddress().getMunicipalityCorporation()));
+            dto.getOfficeAddress().setMunicipality(trimToNull(dto.getOfficeAddress().getMunicipality()));
+            dto.getOfficeAddress().setNagarPanchayat(trimToNull(dto.getOfficeAddress().getNagarPanchayat()));
+            dto.getOfficeAddress().setAdcBlock(trimToNull(dto.getOfficeAddress().getAdcBlock()));
+            dto.getOfficeAddress().setVillageCouncil(trimToNull(dto.getOfficeAddress().getVillageCouncil()));
+            dto.getOfficeAddress().setWard(trimToNull(dto.getOfficeAddress().getWard()));
+            dto.getOfficeAddress().setGramPanchayat(trimToNull(dto.getOfficeAddress().getGramPanchayat()));
+            dto.getOfficeAddress().setHabitatAreaHouse(trimToNull(dto.getOfficeAddress().getHabitatAreaHouse()));
+            dto.getOfficeAddress().setPoliceStation(trimToNull(dto.getOfficeAddress().getPoliceStation()));
+            dto.getOfficeAddress().setPostOffice(trimToNull(dto.getOfficeAddress().getPostOffice()));
+            dto.getOfficeAddress().setTownVillageWard(trimToNull(dto.getOfficeAddress().getTownVillageWard()));
+            dto.getOfficeAddress().setFlatStreetArea(trimToNull(dto.getOfficeAddress().getFlatStreetArea()));
+            dto.getOfficeAddress().setPinCode(trimToNull(dto.getOfficeAddress().getPinCode()));
+            dto.getOfficeAddress().setHeadOfficeAddress(trimToNull(dto.getOfficeAddress().getHeadOfficeAddress()));
+        }
+
+        if (dto.getPowerOfAttorney() != null) {
+            dto.getPowerOfAttorney().setPowerOfAttorneyName(trimToNull(dto.getPowerOfAttorney().getPowerOfAttorneyName()));
+            dto.getPowerOfAttorney().setLiabilities(trimToNull(dto.getPowerOfAttorney().getLiabilities()));
+            dto.getPowerOfAttorney().setRegistrationNumber(trimToNull(dto.getPowerOfAttorney().getRegistrationNumber()));
+            dto.getPowerOfAttorney().setNationality(trimToNull(dto.getPowerOfAttorney().getNationality()));
+        }
+    }
+
+    private OfficeAddressDetails buildOfficeAddressDetails(ApplicationCoreDetails applicationCoreDetails,
+                                                           OfficeAddressDTO officeAddressDTO,
+                                                           ApplicationCoreDetailsDTO dto) {
+        OfficeAddressDetails officeAddressDetails = new OfficeAddressDetails();
+        officeAddressDetails.setApplicationId(applicationCoreDetails);
+        officeAddressDetails.setApplicationUuid(applicationCoreDetails.getApplicationUuid());
+        officeAddressDetails.setApplicationNo(applicationCoreDetails.getApplicationNo());
+        officeAddressDetails.setIsHeadOfficeSameAsRegdOffice(officeAddressDTO.isAddressSame());
+        officeAddressDetails.setPinCode(trimToNull(officeAddressDTO.getPinCode()));
+
+        if (Boolean.TRUE.equals(dto.getIsOutsideTripura())) {
+            MasterStateDTO state = finClientService.stateLgd(officeAddressDTO.getStateLgdCode());
+            MasterDistrictDTO district = finClientService.districtLgd(state.getLgdCode(), officeAddressDTO.getDistrictLgdCode());
+            MasterSubDistrictDTO subDistrict = finClientService.subDistrictLgd(officeAddressDTO.getSubDistrictLgdCode());
+
+            officeAddressDetails.setStateLgd(state.getLgdCode());
+            officeAddressDetails.setStateName(state.getStateName());
+            officeAddressDetails.setDistrictLgd(district.getLgdCode());
+            officeAddressDetails.setDistrictName(district.getDistrictName());
+            officeAddressDetails.setSubDivisionId(subDistrict.getSubDistrictLgdCode());
+            officeAddressDetails.setSubDivisionName(subDistrict.getSubDistrictEnglishName());
+            officeAddressDetails.setHeadOfficeAddress(officeAddressDTO.isAddressSame()
+                    ? composeOutsideTripuraHeadOfficeAddress(state, district, subDistrict, officeAddressDTO)
+                    : trimToNull(officeAddressDTO.getHeadOfficeAddress()));
+            officeAddressDetails.setTownVillageWardNo(trimToNull(officeAddressDTO.getTownVillageWard()));
+            officeAddressDetails.setFlatNoStreetNo(trimToNull(officeAddressDTO.getFlatStreetArea()));
+        } else {
+            officeAddressDetails.setLocationTypeName(trimToNull(officeAddressDTO.getLocationType()));
+            MasterStateDTO state = finClientService.stateLgd(TRIPURA_STATE_LGD_CODE);
+            MasterDistrictDTO district = finClientService.districtLgd(state.getLgdCode(), officeAddressDTO.getDistrictLgdCode());
+            MasterSubDistrictDTO subDistrict = finClientService.subDistrictLgd(officeAddressDTO.getSubDistrictLgdCode());
+
+            officeAddressDetails.setStateLgd(state.getLgdCode());
+            officeAddressDetails.setStateName(state.getStateName());
+            officeAddressDetails.setDistrictLgd(district.getLgdCode());
+            officeAddressDetails.setDistrictName(district.getDistrictName());
+            officeAddressDetails.setSubDivisionId(subDistrict.getSubDistrictLgdCode());
+            officeAddressDetails.setSubDivisionName(subDistrict.getSubDistrictEnglishName());
+
+            applyTripuraLocationTypeDetails(officeAddressDetails, officeAddressDTO);
+            officeAddressDetails.setHeadOfficeAddress(officeAddressDTO.isAddressSame()
+                    ? composeTripuraHeadOfficeAddress(state, district, subDistrict, officeAddressDTO)
+                    : trimToNull(officeAddressDTO.getHeadOfficeAddress()));
+        }
+
+        return officeAddressDetails;
+    }
+
+    private void clearInsideTripuraOfficeFields(OfficeAddressDTO officeAddressDTO) {
+        officeAddressDTO.setLocationType(null);
+        officeAddressDTO.setBlock(null);
+        officeAddressDTO.setMunicipalityCorporation(null);
+        officeAddressDTO.setMunicipality(null);
+        officeAddressDTO.setNagarPanchayat(null);
+        officeAddressDTO.setAdcBlock(null);
+        officeAddressDTO.setVillageCouncil(null);
+        officeAddressDTO.setWard(null);
+        officeAddressDTO.setGramPanchayat(null);
+        officeAddressDTO.setHabitatAreaHouse(null);
+        officeAddressDTO.setPoliceStation(null);
+        officeAddressDTO.setPostOffice(null);
+    }
+
+    private void applyTripuraLocationTypeDetails(OfficeAddressDetails officeAddressDetails,
+                                                 OfficeAddressDTO officeAddressDTO) {
+        String locationTypeKey = normalizeLocationTypeKey(officeAddressDTO.getLocationType());
+        if (locationTypeKey == null) {
+            return;
+        }
+
+        switch (locationTypeKey) {
+            case "Block" -> {
+                officeAddressDetails.setBlockName(trimToNull(officeAddressDTO.getBlock()));
+                officeAddressDetails.setGramPanchayatName(trimToNull(officeAddressDTO.getGramPanchayat()));
+            }
+            case "Municipal Corporation" -> {
+                officeAddressDetails.setMunicipalCorporationName(trimToNull(officeAddressDTO.getMunicipalityCorporation()));
+                officeAddressDetails.setWardName(trimToNull(officeAddressDTO.getWard()));
+            }
+            case "Municipality" -> {
+                officeAddressDetails.setMunicipalityName(trimToNull(officeAddressDTO.getMunicipality()));
+                officeAddressDetails.setWardName(trimToNull(officeAddressDTO.getWard()));
+            }
+            case "Nagar Panchayat" -> {
+                officeAddressDetails.setNagarPanchayatName(trimToNull(officeAddressDTO.getNagarPanchayat()));
+                officeAddressDetails.setWardName(trimToNull(officeAddressDTO.getWard()));
+            }
+            case "ADC Block" -> {
+                officeAddressDetails.setAdcBlockName(trimToNull(officeAddressDTO.getAdcBlock()));
+                officeAddressDetails.setVillageCouncilName(trimToNull(officeAddressDTO.getVillageCouncil()));
+            }
+            default -> {
+                return;
+            }
+        }
+
+        officeAddressDetails.setHabitation(trimToNull(officeAddressDTO.getHabitatAreaHouse()));
+        officeAddressDetails.setPoliceStationName(trimToNull(officeAddressDTO.getPoliceStation()));
+        officeAddressDetails.setPostOfficeName(trimToNull(officeAddressDTO.getPostOffice()));
+    }
+
+    private PowerOfAttorneyDetails buildPowerOfAttorneyDetails(ApplicationCoreDetails applicationCoreDetails,
+                                                               PowerOfAttorneyDTO powerOfAttorneyDTO) {
+        PowerOfAttorneyDetails powerOfAttorneyDetails = new PowerOfAttorneyDetails();
+        powerOfAttorneyDetails.setApplicationId(applicationCoreDetails);
+        powerOfAttorneyDetails.setApplicationUuid(applicationCoreDetails.getApplicationUuid());
+        powerOfAttorneyDetails.setApplicationNo(applicationCoreDetails.getApplicationNo());
+        powerOfAttorneyDetails.setAttorneyHolderName(trimToNull(powerOfAttorneyDTO.getPowerOfAttorneyName()));
+        powerOfAttorneyDetails.setLiabilities(trimToNull(powerOfAttorneyDTO.getLiabilities()));
+        powerOfAttorneyDetails.setRegistrationNo(trimToNull(powerOfAttorneyDTO.getRegistrationNumber()));
+        powerOfAttorneyDetails.setNationalityName(trimToNull(powerOfAttorneyDTO.getNationality()));
+        return powerOfAttorneyDetails;
+    }
+
+    private ResponseEntity<ApiResponse<Object>> validateTripuraOfficeAddress(OfficeAddressDTO officeAddressDTO) {
+        if (isBlank(officeAddressDTO.getDistrictLgdCode())) {
+            return ApiResponse.badRequest("District LGD code is required when office is inside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getSubDistrictLgdCode())) {
+            return ApiResponse.badRequest("Sub district LGD code is required when office is inside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getLocationType())) {
+            return ApiResponse.badRequest("Location type is required when office is inside Tripura.");
+        }
+        String locationTypeKey = normalizeLocationTypeKey(officeAddressDTO.getLocationType());
+        if (locationTypeKey == null) {
+            return ApiResponse.badRequest("Location type is required when office is inside Tripura.");
+        }
+        switch (locationTypeKey) {
+            case "Block" -> {
+                if (isBlank(officeAddressDTO.getBlock())) {
+                    return ApiResponse.badRequest("Block is required when location type is block.");
+                }
+                if (isBlank(officeAddressDTO.getGramPanchayat())) {
+                    return ApiResponse.badRequest("Gram panchayat is required when location type is block.");
+                }
+            }
+            case "Municipal Corporation" -> {
+                if (isBlank(officeAddressDTO.getMunicipalityCorporation())) {
+                    return ApiResponse.badRequest("Municipal corporation is required when location type is municipalityCorporation.");
+                }
+                if (isBlank(officeAddressDTO.getWard())) {
+                    return ApiResponse.badRequest("Ward is required when location type is municipalityCorporation.");
+                }
+            }
+            case "Municipality" -> {
+                if (isBlank(officeAddressDTO.getMunicipality())) {
+                    return ApiResponse.badRequest("Municipality is required when location type is municipality.");
+                }
+                if (isBlank(officeAddressDTO.getWard())) {
+                    return ApiResponse.badRequest("Ward is required when location type is municipality.");
+                }
+            }
+            case "Nagar Panchayat" -> {
+                if (isBlank(officeAddressDTO.getNagarPanchayat())) {
+                    return ApiResponse.badRequest("Nagar Panchayat is required when location type is nagarPanchayat.");
+                }
+                if (isBlank(officeAddressDTO.getWard())) {
+                    return ApiResponse.badRequest("Ward is required when location type is nagarPanchayat.");
+                }
+            }
+            case "ADC Block" -> {
+                if (isBlank(officeAddressDTO.getAdcBlock())) {
+                    return ApiResponse.badRequest("ADC block is required when location type is adcBlock.");
+                }
+                if (isBlank(officeAddressDTO.getVillageCouncil())) {
+                    return ApiResponse.badRequest("Village council is required when location type is adcBlock.");
+                }
+            }
+            default -> {
+                return ApiResponse.badRequest("Unsupported location type for office address.");
+            }
+        }
+
+        if (isBlank(officeAddressDTO.getHabitatAreaHouse())) {
+            return ApiResponse.badRequest("Habitat/area/house is required when office is inside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getPoliceStation())) {
+            return ApiResponse.badRequest("Police station is required when office is inside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getPostOffice())) {
+            return ApiResponse.badRequest("Post office is required when office is inside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getPinCode())) {
+            return ApiResponse.badRequest("PIN code is required when office is inside Tripura.");
+        }
+        if (!officeAddressDTO.isAddressSame() && isBlank(officeAddressDTO.getHeadOfficeAddress())) {
+            return ApiResponse.badRequest("Head office address is required when head office is different from the registered office.");
+        }
+        return null;
+    }
+
+    private ResponseEntity<ApiResponse<Object>> validateOutsideTripuraOfficeAddress(OfficeAddressDTO officeAddressDTO) {
+        if (isBlank(officeAddressDTO.getStateLgdCode())) {
+            return ApiResponse.badRequest("State LGD code is required when office is outside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getDistrictLgdCode())) {
+            return ApiResponse.badRequest("District LGD code is required when office is outside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getSubDistrictLgdCode())) {
+            return ApiResponse.badRequest("Sub district LGD code is required when office is outside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getTownVillageWard())) {
+            return ApiResponse.badRequest("Town/village/ward is required when office is outside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getFlatStreetArea())) {
+            return ApiResponse.badRequest("Flat/street/area is required when office is outside Tripura.");
+        }
+        if (isBlank(officeAddressDTO.getPinCode())) {
+            return ApiResponse.badRequest("PIN code is required when office is outside Tripura.");
+        }
+        if (!officeAddressDTO.isAddressSame() && isBlank(officeAddressDTO.getHeadOfficeAddress())) {
+            return ApiResponse.badRequest("Head office address is required when head office is different from the registered office.");
+        }
+        return null;
+    }
+
+    private String composeOutsideTripuraHeadOfficeAddress(MasterStateDTO state,
+                                                          MasterDistrictDTO district,
+                                                          MasterSubDistrictDTO subDistrict,
+                                                          OfficeAddressDTO officeAddressDTO) {
+        StringBuilder builder = new StringBuilder();
+        appendAddressPart(builder, "State", state.getStateName());
+        appendAddressPart(builder, "District", district.getDistrictName());
+        appendAddressPart(builder, "Sub District", subDistrict.getSubDistrictEnglishName());
+        appendAddressPart(builder, "Town/Village/Ward", officeAddressDTO.getTownVillageWard());
+        appendAddressPart(builder, "Flat/Street/Area", officeAddressDTO.getFlatStreetArea());
+        appendAddressPart(builder, "PIN", officeAddressDTO.getPinCode());
+        return builder.isEmpty() ? null : builder.toString();
+    }
+
+    private String composeTripuraHeadOfficeAddress(MasterStateDTO state,
+                                                   MasterDistrictDTO district,
+                                                   MasterSubDistrictDTO subDistrict,
+                                                   OfficeAddressDTO officeAddressDTO) {
+        StringBuilder builder = new StringBuilder();
+        appendAddressPart(builder, "State", state.getStateName());
+        appendAddressPart(builder, "District", district.getDistrictName());
+        appendAddressPart(builder, "Sub District", subDistrict.getSubDistrictEnglishName());
+        appendAddressPart(builder, "Location Type", officeAddressDTO.getLocationType());
+
+        String locationTypeKey = normalizeLocationTypeKey(officeAddressDTO.getLocationType());
+        if ("block".equals(locationTypeKey)) {
+            appendAddressPart(builder, "Block", officeAddressDTO.getBlock());
+            appendAddressPart(builder, "Gram Panchayat", officeAddressDTO.getGramPanchayat());
+        } else if ("municipalitycorporation".equals(locationTypeKey)) {
+            appendAddressPart(builder, "Municipal Corporation", officeAddressDTO.getMunicipalityCorporation());
+            appendAddressPart(builder, "Ward", officeAddressDTO.getWard());
+        } else if ("municipality".equals(locationTypeKey)) {
+            appendAddressPart(builder, "Municipality", officeAddressDTO.getMunicipality());
+            appendAddressPart(builder, "Ward", officeAddressDTO.getWard());
+        } else if ("nagarpanchayat".equals(locationTypeKey)) {
+            appendAddressPart(builder, "Nagar Panchayat", officeAddressDTO.getNagarPanchayat());
+            appendAddressPart(builder, "Ward", officeAddressDTO.getWard());
+        } else if ("adcblock".equals(locationTypeKey)) {
+            appendAddressPart(builder, "ADC Block", officeAddressDTO.getAdcBlock());
+        }
+
+        appendAddressPart(builder, "Village Council", officeAddressDTO.getVillageCouncil());
+        appendAddressPart(builder, "Habitat/Area/House", officeAddressDTO.getHabitatAreaHouse());
+        appendAddressPart(builder, "Police Station", officeAddressDTO.getPoliceStation());
+        appendAddressPart(builder, "Post Office", officeAddressDTO.getPostOffice());
+        appendAddressPart(builder, "PIN", officeAddressDTO.getPinCode());
+        return builder.isEmpty() ? null : builder.toString();
+    }
+
+    private void appendAddressPart(StringBuilder builder, String label, String value) {
+        String normalized = trimToNull(value);
+        if (normalized == null) {
+            return;
+        }
+        if (!builder.isEmpty()) {
+            builder.append(", ");
+        }
+        builder.append(label).append(": ").append(normalized);
     }
 
     private String uppercaseTrim(String value) {
@@ -132,6 +506,10 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         return value.trim().toUpperCase(Locale.ROOT);
     }
 
+    private boolean isIndividualEntity(Long natureOfEntityId) {
+        return Long.valueOf(1L).equals(natureOfEntityId);
+    }
+
     private String trim(String value) {
         return value == null ? null : value.trim();
     }
@@ -141,6 +519,22 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
             return null;
         }
         return value.trim();
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private boolean isBlank(Long value) {
+        return value == null;
+    }
+
+    private String normalizeLocationTypeKey(String locationType) {
+        String normalized = trimToNull(locationType);
+        if (normalized == null) {
+            return null;
+        }
+        return normalized.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
     private String normalizeEmail(String email) {
