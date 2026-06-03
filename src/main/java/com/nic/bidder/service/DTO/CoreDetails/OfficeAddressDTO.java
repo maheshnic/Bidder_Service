@@ -14,7 +14,8 @@ public class OfficeAddressDTO {
     private Long stateLgdCode;
     private Long districtLgdCode;
     private Long subDistrictLgdCode;
-    private String locationType;
+    private Long locationType;
+    private String locationTypeName;
     private String block;
     private String municipalityCorporation;
     private String municipality;

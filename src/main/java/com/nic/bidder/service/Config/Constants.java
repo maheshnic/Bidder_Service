@@ -18,4 +18,7 @@ public final class Constants {
     // SMS Constants
     public static final String SMS_TEMPLATE_ID = "1007161778749386892";
     public static final String SMS_APP_ID = "LCRD_001";
+
+    // Location Type Constants
+    public static final Long TRIPURA_STATE_LGD_CODE = 16L;
 }

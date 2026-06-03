@@ -18,6 +18,7 @@ import com.nic.bidder.service.Repository.Appliction.OfficeAddressDetailsReposito
 import com.nic.bidder.service.Repository.Appliction.PowerOfAttorneyDetailsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Master.MasterDistrictDTO;
+import com.nic.bidder.service.Master.MasterLocationType;
 import com.nic.bidder.service.Master.MasterStateDTO;
 import com.nic.bidder.service.Master.MasterSubDistrictDTO;
 import com.nic.bidder.service.Service.AuthService;
@@ -49,8 +50,6 @@ import java.util.concurrent.TimeUnit;
 @Service
 @RequiredArgsConstructor
 public class EBGRegistrationServiceImpl implements EBGRegistrationService {
-
-    private static final Long TRIPURA_STATE_LGD_CODE = 16L;
 
     private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
     private final PowerOfAttorneyDetailsRepository powerOfAttorneyDetailsRepository;
@@ -147,7 +146,9 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         applicationCoreDetails.setPanNumber(trim(dto.getPanNumber()));
         applicationCoreDetails.setNatureOfEntity(natureOfEntityId);
         applicationCoreDetails.setContractorOrFirmName(trim(entityDetails.getContractorOrFirmName()));
-        applicationCoreDetails.setAppliedAs(isIndividualEntity ? entityDetails.getAppliedAs() : null);
+        applicationCoreDetails.setAppliedAs(isIndividualEntity
+                ? finClientService.getAppliedAsById(entityDetails.getAppliedAs()).getId()
+                : null);
         applicationCoreDetails.setTradeLicenceNo(isIndividualEntity ? trimToNull(entityDetails.getTradeLicenceNo()) : null);
         applicationCoreDetails.setGstNumber(trimToNull(dto.getGstNumber()));
         applicationCoreDetails.setRegistrationNo(isIndividualEntity ? null : trimToNull(entityDetails.getRegistrationNo()));
@@ -188,11 +189,10 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
 
         if (dto.getOfficeAddress() != null) {
             if (!Boolean.TRUE.equals(dto.getIsOutsideTripura())) {
-                dto.getOfficeAddress().setStateLgdCode(TRIPURA_STATE_LGD_CODE);
+                dto.getOfficeAddress().setStateLgdCode(Constants.TRIPURA_STATE_LGD_CODE);
             } else {
                 clearInsideTripuraOfficeFields(dto.getOfficeAddress());
             }
-            dto.getOfficeAddress().setLocationType(trimToNull(dto.getOfficeAddress().getLocationType()));
             dto.getOfficeAddress().setBlock(trimToNull(dto.getOfficeAddress().getBlock()));
             dto.getOfficeAddress().setMunicipalityCorporation(trimToNull(dto.getOfficeAddress().getMunicipalityCorporation()));
             dto.getOfficeAddress().setMunicipality(trimToNull(dto.getOfficeAddress().getMunicipality()));
@@ -239,16 +239,18 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
             officeAddressDetails.setDistrictName(district.getDistrictName());
             officeAddressDetails.setSubDivisionId(subDistrict.getSubDistrictLgdCode());
             officeAddressDetails.setSubDivisionName(subDistrict.getSubDistrictEnglishName());
+            officeAddressDetails.setLocationType(null);
+            officeAddressDetails.setLocationTypeName(null);
             officeAddressDetails.setHeadOfficeAddress(officeAddressDTO.isAddressSame()
                     ? composeOutsideTripuraHeadOfficeAddress(state, district, subDistrict, officeAddressDTO)
                     : trimToNull(officeAddressDTO.getHeadOfficeAddress()));
             officeAddressDetails.setTownVillageWardNo(trimToNull(officeAddressDTO.getTownVillageWard()));
             officeAddressDetails.setFlatNoStreetNo(trimToNull(officeAddressDTO.getFlatStreetArea()));
         } else {
-            officeAddressDetails.setLocationTypeName(trimToNull(officeAddressDTO.getLocationType()));
-            MasterStateDTO state = finClientService.stateLgd(TRIPURA_STATE_LGD_CODE);
+            MasterStateDTO state = finClientService.stateLgd(Constants.TRIPURA_STATE_LGD_CODE);
             MasterDistrictDTO district = finClientService.districtLgd(state.getLgdCode(), officeAddressDTO.getDistrictLgdCode());
             MasterSubDistrictDTO subDistrict = finClientService.subDistrictLgd(officeAddressDTO.getSubDistrictLgdCode());
+            MasterLocationType locationType = finClientService.getLocationTypeById(officeAddressDTO.getLocationType());
 
             officeAddressDetails.setStateLgd(state.getLgdCode());
             officeAddressDetails.setStateName(state.getStateName());
@@ -256,10 +258,12 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
             officeAddressDetails.setDistrictName(district.getDistrictName());
             officeAddressDetails.setSubDivisionId(subDistrict.getSubDistrictLgdCode());
             officeAddressDetails.setSubDivisionName(subDistrict.getSubDistrictEnglishName());
+            officeAddressDetails.setLocationType(locationType.getId());
+            officeAddressDetails.setLocationTypeName(locationTypeDisplayName(locationType));
 
-            applyTripuraLocationTypeDetails(officeAddressDetails, officeAddressDTO);
+            applyTripuraLocationTypeDetails(officeAddressDetails, officeAddressDTO, locationType);
             officeAddressDetails.setHeadOfficeAddress(officeAddressDTO.isAddressSame()
-                    ? composeTripuraHeadOfficeAddress(state, district, subDistrict, officeAddressDTO)
+                    ? composeTripuraHeadOfficeAddress(state, district, subDistrict, officeAddressDTO, locationType)
                     : trimToNull(officeAddressDTO.getHeadOfficeAddress()));
         }
 
@@ -267,7 +271,6 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
     }
 
     private void clearInsideTripuraOfficeFields(OfficeAddressDTO officeAddressDTO) {
-        officeAddressDTO.setLocationType(null);
         officeAddressDTO.setBlock(null);
         officeAddressDTO.setMunicipalityCorporation(null);
         officeAddressDTO.setMunicipality(null);
@@ -282,30 +285,31 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
     }
 
     private void applyTripuraLocationTypeDetails(OfficeAddressDetails officeAddressDetails,
-                                                 OfficeAddressDTO officeAddressDTO) {
-        String locationTypeKey = normalizeLocationTypeKey(officeAddressDTO.getLocationType());
+                                                 OfficeAddressDTO officeAddressDTO,
+                                                 MasterLocationType locationType) {
+        String locationTypeKey = normalizeLocationTypeKey(locationType);
         if (locationTypeKey == null) {
             return;
         }
 
         switch (locationTypeKey) {
-            case "Block" -> {
+            case "block" -> {
                 officeAddressDetails.setBlockName(trimToNull(officeAddressDTO.getBlock()));
                 officeAddressDetails.setGramPanchayatName(trimToNull(officeAddressDTO.getGramPanchayat()));
             }
-            case "Municipal Corporation" -> {
+            case "municipalcorporation" -> {
                 officeAddressDetails.setMunicipalCorporationName(trimToNull(officeAddressDTO.getMunicipalityCorporation()));
                 officeAddressDetails.setWardName(trimToNull(officeAddressDTO.getWard()));
             }
-            case "Municipality" -> {
+            case "municipality" -> {
                 officeAddressDetails.setMunicipalityName(trimToNull(officeAddressDTO.getMunicipality()));
                 officeAddressDetails.setWardName(trimToNull(officeAddressDTO.getWard()));
             }
-            case "Nagar Panchayat" -> {
+            case "nagarpanchayat" -> {
                 officeAddressDetails.setNagarPanchayatName(trimToNull(officeAddressDTO.getNagarPanchayat()));
                 officeAddressDetails.setWardName(trimToNull(officeAddressDTO.getWard()));
             }
-            case "ADC Block" -> {
+            case "adcblock" -> {
                 officeAddressDetails.setAdcBlockName(trimToNull(officeAddressDTO.getAdcBlock()));
                 officeAddressDetails.setVillageCouncilName(trimToNull(officeAddressDTO.getVillageCouncil()));
             }
@@ -339,52 +343,58 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         if (isBlank(officeAddressDTO.getSubDistrictLgdCode())) {
             return ApiResponse.badRequest("Sub district LGD code is required when office is inside Tripura.");
         }
-        if (isBlank(officeAddressDTO.getLocationType())) {
+        if (officeAddressDTO.getLocationType() == null) {
             return ApiResponse.badRequest("Location type is required when office is inside Tripura.");
         }
-        String locationTypeKey = normalizeLocationTypeKey(officeAddressDTO.getLocationType());
+        MasterLocationType locationType;
+        try {
+            locationType = finClientService.getLocationTypeById(officeAddressDTO.getLocationType());
+        } catch (RuntimeException ex) {
+            return ApiResponse.badRequest("Invalid location type.");
+        }
+        String locationTypeKey = normalizeLocationTypeKey(locationType);
         if (locationTypeKey == null) {
-            return ApiResponse.badRequest("Location type is required when office is inside Tripura.");
+            return ApiResponse.badRequest("Invalid location type.");
         }
         switch (locationTypeKey) {
-            case "Block" -> {
+            case "block" -> {
                 if (isBlank(officeAddressDTO.getBlock())) {
                     return ApiResponse.badRequest("Block is required when location type is block.");
                 }
                 if (isBlank(officeAddressDTO.getGramPanchayat())) {
-                    return ApiResponse.badRequest("Gram panchayat is required when location type is block.");
+                    return ApiResponse.badRequest("Gram Panchayat is required when location type is block.");
                 }
             }
-            case "Municipal Corporation" -> {
+            case "municipalcorporation" -> {
                 if (isBlank(officeAddressDTO.getMunicipalityCorporation())) {
-                    return ApiResponse.badRequest("Municipal corporation is required when location type is municipalityCorporation.");
+                    return ApiResponse.badRequest("Municipal corporation is required when location type is municipality corporation.");
                 }
                 if (isBlank(officeAddressDTO.getWard())) {
-                    return ApiResponse.badRequest("Ward is required when location type is municipalityCorporation.");
+                    return ApiResponse.badRequest("Ward is required when location type is municipality corporation.");
                 }
             }
-            case "Municipality" -> {
+            case "municipality" -> {
                 if (isBlank(officeAddressDTO.getMunicipality())) {
-                    return ApiResponse.badRequest("Municipality is required when location type is municipality.");
+                    return ApiResponse.badRequest("Municipality is required when location type is Municipality.");
                 }
                 if (isBlank(officeAddressDTO.getWard())) {
-                    return ApiResponse.badRequest("Ward is required when location type is municipality.");
+                    return ApiResponse.badRequest("Ward is required when location type is Municipality.");
                 }
             }
-            case "Nagar Panchayat" -> {
+            case "nagarpanchayat" -> {
                 if (isBlank(officeAddressDTO.getNagarPanchayat())) {
-                    return ApiResponse.badRequest("Nagar Panchayat is required when location type is nagarPanchayat.");
+                    return ApiResponse.badRequest("Nagar Panchayat is required when location type is Nagar Panchayat.");
                 }
                 if (isBlank(officeAddressDTO.getWard())) {
-                    return ApiResponse.badRequest("Ward is required when location type is nagarPanchayat.");
+                    return ApiResponse.badRequest("Ward is required when location type is Nagar Panchayat.");
                 }
             }
-            case "ADC Block" -> {
+            case "adcblock" -> {
                 if (isBlank(officeAddressDTO.getAdcBlock())) {
-                    return ApiResponse.badRequest("ADC block is required when location type is adcBlock.");
+                    return ApiResponse.badRequest("ADC block is required when location type is ADC block.");
                 }
                 if (isBlank(officeAddressDTO.getVillageCouncil())) {
-                    return ApiResponse.badRequest("Village council is required when location type is adcBlock.");
+                    return ApiResponse.badRequest("Village council is required when location type is ADC block.");
                 }
             }
             default -> {
@@ -452,18 +462,19 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
     private String composeTripuraHeadOfficeAddress(MasterStateDTO state,
                                                    MasterDistrictDTO district,
                                                    MasterSubDistrictDTO subDistrict,
-                                                   OfficeAddressDTO officeAddressDTO) {
+                                                   OfficeAddressDTO officeAddressDTO,
+                                                   MasterLocationType locationType) {
         StringBuilder builder = new StringBuilder();
         appendAddressPart(builder, "State", state.getStateName());
         appendAddressPart(builder, "District", district.getDistrictName());
         appendAddressPart(builder, "Sub District", subDistrict.getSubDistrictEnglishName());
-        appendAddressPart(builder, "Location Type", officeAddressDTO.getLocationType());
+        appendAddressPart(builder, "Location Type", locationTypeDisplayName(locationType));
 
-        String locationTypeKey = normalizeLocationTypeKey(officeAddressDTO.getLocationType());
+        String locationTypeKey = normalizeLocationTypeKey(locationType);
         if ("block".equals(locationTypeKey)) {
             appendAddressPart(builder, "Block", officeAddressDTO.getBlock());
             appendAddressPart(builder, "Gram Panchayat", officeAddressDTO.getGramPanchayat());
-        } else if ("municipalitycorporation".equals(locationTypeKey)) {
+        } else if ("municipalcorporation".equals(locationTypeKey)) {
             appendAddressPart(builder, "Municipal Corporation", officeAddressDTO.getMunicipalityCorporation());
             appendAddressPart(builder, "Ward", officeAddressDTO.getWard());
         } else if ("municipality".equals(locationTypeKey)) {
@@ -474,9 +485,8 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
             appendAddressPart(builder, "Ward", officeAddressDTO.getWard());
         } else if ("adcblock".equals(locationTypeKey)) {
             appendAddressPart(builder, "ADC Block", officeAddressDTO.getAdcBlock());
+            appendAddressPart(builder, "Village Council", officeAddressDTO.getVillageCouncil());
         }
-
-        appendAddressPart(builder, "Village Council", officeAddressDTO.getVillageCouncil());
         appendAddressPart(builder, "Habitat/Area/House", officeAddressDTO.getHabitatAreaHouse());
         appendAddressPart(builder, "Police Station", officeAddressDTO.getPoliceStation());
         appendAddressPart(builder, "Post Office", officeAddressDTO.getPostOffice());
@@ -529,12 +539,38 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         return value == null;
     }
 
-    private String normalizeLocationTypeKey(String locationType) {
-        String normalized = trimToNull(locationType);
+    private String normalizeLocationTypeKey(MasterLocationType locationType) {
+        if (locationType == null) {
+            return null;
+        }
+        String code = trimToNull(locationType.getLocationTypeCode());
+        if (code != null) {
+            return switch (code.toUpperCase(Locale.ROOT)) {
+                case "BLK" -> "block";
+                case "MC" -> "municipalcorporation";
+                case "MUN" -> "municipality";
+                case "NP" -> "nagarpanchayat";
+                case "ADC" -> "adcblock";
+                default -> null;
+            };
+        }
+
+        String normalized = trimToNull(locationType.getLocationTypeName());
         if (normalized == null) {
             return null;
         }
         return normalized.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+    }
+
+    private String locationTypeDisplayName(MasterLocationType locationType) {
+        if (locationType == null) {
+            return null;
+        }
+        String displayName = trimToNull(locationType.getLocationTypeName());
+        if (displayName != null) {
+            return displayName;
+        }
+        return trimToNull(locationType.getLocationTypeCode());
     }
 
     private String normalizeEmail(String email) {
