@@ -13,4 +13,5 @@ public interface FinClientService {
     MasterBidderClassDTO getClassById(Long classId);
     MasterAppliedAsDTO getAppliedAsById(Long appliedAsId);
     MasterNatureOfEntityDTO getNatureOfEntityById(Long entityId);
+    MasterBankDTO getBankId(Long bankId);
 }

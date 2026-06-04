@@ -14,6 +14,10 @@ public final class Constants {
     public static final String EBG_MOBILE_OTP_ATTEMPTS = "EBG_REGISTRATION_MOBILE_OTP_ATTEMPTS:";
     public static final String EBG_MOBILE_OTP_LAST_SENT = "EBG_REGISTRATION_MOBILE_OTP_LAST_SENT:";
     public static final String EBG_MOBILE_VERIFIED = "EBG_REGISTRATION_MOBILE_VERIFIED:";
+    public static final String EBG_ENLISTMENT_MOBILE_OTP = "EBG_ENLISTMENT_MOBILE_OTP:";
+    public static final String EBG_ENLISTMENT_MOBILE_OTP_ATTEMPTS = "EBG_ENLISTMENT_MOBILE_OTP_ATTEMPTS:";
+    public static final String EBG_ENLISTMENT_MOBILE_OTP_LAST_SENT = "EBG_ENLISTMENT_MOBILE_OTP_LAST_SENT:";
+    public static final String EBG_ENLISTMENT_MOBILE_VERIFIED = "EBG_ENLISTMENT_MOBILE_VERIFIED:";
 
     // SMS Constants
     public static final String SMS_TEMPLATE_ID = "1007161778749386892";
