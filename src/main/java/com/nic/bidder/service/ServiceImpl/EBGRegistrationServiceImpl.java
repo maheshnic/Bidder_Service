@@ -100,16 +100,14 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         if (Boolean.TRUE.equals(dto.getHasPowerOfAttorney()) && dto.getPowerOfAttorney() == null) {
             return ApiResponse.badRequest("Power of attorney details are required.");
         }
+        ResponseEntity<ApiResponse<Object>> officeValidationResponse;
         if (Boolean.TRUE.equals(dto.getIsOutsideTripura())) {
-            ResponseEntity<ApiResponse<Object>> officeValidationResponse = validateOutsideTripuraOfficeAddress(dto.getOfficeAddress());
-            if (officeValidationResponse != null) {
-                return officeValidationResponse;
-            }
+            officeValidationResponse = validateOutsideTripuraOfficeAddress(dto.getOfficeAddress());
         } else {
-            ResponseEntity<ApiResponse<Object>> officeValidationResponse = validateTripuraOfficeAddress(dto.getOfficeAddress());
-            if (officeValidationResponse != null) {
-                return officeValidationResponse;
-            }
+            officeValidationResponse = validateTripuraOfficeAddress(dto.getOfficeAddress());
+        }
+        if (officeValidationResponse != null) {
+            return officeValidationResponse;
         }
 
         if (applicationCoreDetailsRepository.existsByPanNumberIgnoreCase(dto.getPanNumber())) {
