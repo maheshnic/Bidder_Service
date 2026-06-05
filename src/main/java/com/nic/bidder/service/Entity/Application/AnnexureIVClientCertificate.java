@@ -22,31 +22,42 @@ public class AnnexureIVClientCertificate extends BaseEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @Column(name = "work_name")
     private String workName;
 
+    @Column(name = "agreement_no")
     private String agreementNo;
 
+    @Column(name = "agreement_date")
     private LocalDate agreementDate;
 
+    @Column(name = "agreement_amount")
     private BigDecimal agreementAmount;
 
+    @Column(name = "commencement_date")
     private LocalDate commencementDate;
 
+    @Column(name = "stipulated_completion_date")
     private LocalDate stipulatedCompletionDate;
 
+    @Column(name = "actual_completion_date")
     private LocalDate actualCompletionDate;
 
-    @Column(length = 1000)
+    @Column(name = "compensation_levied", columnDefinition = "TEXT")
     private String compensationLevied;
 
+    @Column(name = "gross_amount_completed_and_paid")
     private BigDecimal grossAmountCompletedAndPaid;
 
-    @Column(length = 2000)
+    @Column(name = "authority_name_and_address", columnDefinition = "TEXT")
     private String authorityNameAndAddress;
 
+    @Column(name = "overall_grade")
     private String overallGrade;
 
+    @Column(name = "internal_electrical_installation_included")
     private String internalElectricalInstallationIncluded;
 
+    @Column(name = "em_services_included")
     private String emServicesIncluded;
 }

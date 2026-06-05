@@ -21,12 +21,15 @@ public class MachineryToolsPlant extends BaseEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @Column(name = "machinery_name")
     private String machineryName;
 
+    @Column(name = "purchase_date")
     private LocalDate purchaseDate;
 
+    @Column(name = "quantity")
     private Integer quantity;
 
-    @Column(length = 1000)
+    @Column(name = "remarks", columnDefinition = "TEXT")
     private String remarks;
 }

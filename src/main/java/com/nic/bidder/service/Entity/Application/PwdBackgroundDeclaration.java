@@ -1,7 +1,6 @@
 package com.nic.bidder.service.Entity.Application;
 import lombok.Data;
 import jakarta.persistence.*;
-import lombok.Data;
 
 
 
@@ -14,34 +13,64 @@ import lombok.Data;
 public class PwdBackgroundDeclaration {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
+    @Column(name = "application_id")
     private Long applicationId;
+
+    @Column(name = "application_uuid")
     private String applicationUuid;
+
+    @Column(name = "application_no")
     private String applicationNo;
 
+    @Column(name = "dismissed_government_servant")
     private Boolean dismissedGovernmentServant;
+
+    @Column(name = "dismissed_government_servant_remarks")
     private String dismissedGovernmentServantRemarks;
 
+    @Column(name = "removed_from_approved_contractor_list")
     private Boolean removedFromApprovedContractorList;
+
+    @Column(name = "removed_from_approved_contractor_list_remarks")
     private String removedFromApprovedContractorListRemarks;
 
+    @Column(name = "demoted_to_lower_class_contractor")
     private Boolean demotedToLowerClassContractor;
+
+    @Column(name = "demoted_to_lower_class_contractor_remarks")
     private String demotedToLowerClassContractorRemarks;
 
+    @Column(name = "buisness_banned_or_suspended")
     private Boolean buisnessBannedOrSuspended;
+
+    @Column(name = "buisness_banned_or_suspended_remarks")
     private String buisnessBannedOrSuspendedRemarks;
 
+    @Column(name = "convicted_by_court")
     private Boolean convictedByCourt;
+
+    @Column(name = "convicted_by_court_remarks")
     private String convictedByCourtRemarks;
 
+    @Column(name = "retired_engineer_within_two_years")
     private Boolean retiredEngineerWithinTwoYears;
+
+    @Column(name = "retired_engineer_within_two_years_remarks")
     private String retiredEngineerWithinTwoYearsRemarks;
 
+    @Column(name = "director_or_partner_other_enlisted_firm")
     private Boolean directorOrPartnerOtherEnlistedFirm;
+
+    @Column(name = "director_or_partner_other_enlisted_firm_remarks")
     private String directorOrPartnerOtherEnlistedFirmRemarks;
 
+    @Column(name = "member_of_parliament_or_mla")
     private Boolean memberOfParliamentOrMla;
+
+    @Column(name = "member_of_parliament_or_mla_remarks")
     private String memberOfParliamentOrMlaRemarks;
 
 }

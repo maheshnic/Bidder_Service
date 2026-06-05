@@ -5,10 +5,15 @@ package com.nic.bidder.service.ServiceImpl;
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIRequest;
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIResponse;
 import com.nic.bidder.service.Entity.Application.AnnexureIII;
+import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
+import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Repository.Appliction.AnnexureIIIRepository;
+import com.nic.bidder.service.Repository.Appliction.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
+import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.AnnexureIIIService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -21,10 +26,12 @@ import java.util.stream.Collectors;
 public class AnnexureIIIServiceImpl implements AnnexureIIIService {
 
     private final AnnexureIIIRepository repository;
+    private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
+    private final AuthService authService;
     private final ObjectMapper objectMapper;
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson) {
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson) {
         AnnexureIIIRequest request;
         try {
             request = objectMapper.readValue(dataJson, AnnexureIIIRequest.class);
@@ -32,13 +39,15 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
             return ApiResponse.badRequest("Invalid JSON data", null);
         }
 
-        AnnexureIII entity = mapToEntity(userId, request);
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        AnnexureIII entity = mapToEntity(userId, application, request);
 
         return ApiResponse.created("Annexure III saved successfully", mapToResponse(repository.save(entity)));
     }
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
+        getLatestDraftApplication(userId, uuid);
 
         List<AnnexureIIIResponse> response = repository.findByUserId(userId)
                 .stream()
@@ -77,10 +86,13 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
         repository.deleteById(id);
     }
 
-    private AnnexureIII mapToEntity(Long userId, AnnexureIIIRequest request) {
+    private AnnexureIII mapToEntity(Long userId, ApplicationCoreDetails application, AnnexureIIIRequest request) {
 
         return AnnexureIII.builder()
                 .userId(userId)
+                .applicationId(application.getId())
+                .applicationUuid(application.getApplicationUuid())
+                .applicationNo(application.getApplicationNo())
                 .workName(request.getWorkName())
                 .agreementNo(request.getAgreementNo())
                 .agreementDate(request.getAgreementDate())
@@ -103,6 +115,9 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
         return AnnexureIIIResponse.builder()
                 .id(entity.getId())
                 .userId(entity.getUserId())
+                .applicationId(entity.getApplicationId())
+                .applicationUuid(entity.getApplicationUuid())
+                .applicationNo(entity.getApplicationNo())
                 .workName(entity.getWorkName())
                 .agreementNo(entity.getAgreementNo())
                 .agreementDate(entity.getAgreementDate())
@@ -118,5 +133,13 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
                 .actualCompletionDate(entity.getActualCompletionDate())
                 .delayReason(entity.getDelayReason())
                 .build();
+    }
+
+    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
+        Users user = authService.getUserDetails(userId, uuid);
+        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Application core details not found"));
     }
 }

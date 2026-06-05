@@ -19,26 +19,36 @@ public class AnnexureIIIWorkNotCompleted extends BaseEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @Column(name = "work_name")
     private String workName;
 
+    @Column(name = "agreement_no")
     private String agreementNo;
 
+    @Column(name = "agreement_date")
     private LocalDate agreementDate;
 
+    @Column(name = "start_date")
     private LocalDate startDate;
 
+    @Column(name = "stipulated_completion_date")
     private LocalDate stipulatedCompletionDate;
 
+    @Column(name = "reasons_for_delay")
     private String reasonsForDelay;
 
+    @Column(name = "tender_amount")
     private BigDecimal tenderAmount;
 
+    @Column(name = "total_amount_paid")
     private BigDecimal totalAmountPaid;
 
+    @Column(name = "percentage_progress")
     private Integer percentageProgress;
 
-    @Column(length = 2000)
+    @Column(name = "authority_details", columnDefinition = "TEXT")
     private String authorityDetails;
 
+    @Column(name = "target_completion_date")
     private LocalDate targetCompletionDate;
 }

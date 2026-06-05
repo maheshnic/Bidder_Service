@@ -15,6 +15,12 @@ public class AnnexureIIIResponse {
 
     private Long userId;
 
+    private Long applicationId;
+
+    private String applicationUuid;
+
+    private String applicationNo;
+
     private String workName;
 
     private String agreementNo;

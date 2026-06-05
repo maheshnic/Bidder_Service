@@ -33,7 +33,8 @@ public class AnnexureIIIController {
         String token = authService.extractToken(authorizationHeader);
         if (token == null) return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
-        return service.save(userId, dataJson);
+        String uuid = jwtUtil.extractUUID(token);
+        return service.save(userId, uuid, dataJson);
     }
 
     @PostMapping("/details")
@@ -45,6 +46,7 @@ public class AnnexureIIIController {
         String token = authService.extractToken(authorizationHeader);
         if (token == null) return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
-        return service.getByUserId(userId);
+        String uuid = jwtUtil.extractUUID(token);
+        return service.getByUserId(userId, uuid);
     }
 }
