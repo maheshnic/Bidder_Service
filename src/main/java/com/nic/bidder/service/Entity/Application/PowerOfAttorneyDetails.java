@@ -17,13 +17,6 @@ import lombok.Setter;
 public class PowerOfAttorneyDetails extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    private Users userId;
-
-    @Column(name = "user_uuid", nullable = false)
-    private String userUuid;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)
     private ApplicationCoreDetails applicationId;
 

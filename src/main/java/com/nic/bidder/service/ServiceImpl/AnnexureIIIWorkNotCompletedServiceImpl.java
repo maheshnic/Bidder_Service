@@ -35,42 +35,8 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
         }
 
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-        return ApiResponse.created("Annexure III work not completed saved successfully", repository.save(mapToEntity(application, request)));
-    }
-
-    @Override
-    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-
-        return ApiResponse.success(repository.findByUserId(application.getUserId()));
-    }
-
-    @Override
-    public AnnexureIIIWorkNotCompleted update(
-            Long id,
-            AnnexureIIIWorkNotCompletedRequest request) {
-
-        AnnexureIIIWorkNotCompleted entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Record not found"));
-
-        entity.setWorkName(request.getWorkName());
-        entity.setAgreementNo(request.getAgreementNo());
-        entity.setAgreementDate(request.getAgreementDate());
-        entity.setStartDate(request.getStartDate());
-        entity.setStipulatedCompletionDate(request.getStipulatedCompletionDate());
-        entity.setReasonsForDelay(request.getReasonsForDelay());
-        entity.setTenderAmount(request.getTenderAmount());
-        entity.setTotalAmountPaid(request.getTotalAmountPaid());
-        entity.setPercentageProgress(request.getPercentageProgress());
-        entity.setAuthorityDetails(request.getAuthorityDetails());
-        entity.setTargetCompletionDate(request.getTargetCompletionDate());
-
-        return repository.save(entity);
-    }
-
-    @Override
-    public void delete(Long id) {
-        repository.deleteById(id);
+        repository.save(mapToEntity(application, request));
+        return ApiResponse.created("Annexure III work not completed saved successfully");
     }
 
     private AnnexureIIIWorkNotCompleted mapToEntity(
