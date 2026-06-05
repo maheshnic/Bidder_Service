@@ -8,31 +8,19 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Entity
-@Table(name = "annexure_iii_work_not_completed", schema = "application")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
 @Builder
-
-
-
-
-
+@Table(name = "annexure_iii_work_not_completed", schema = "application")
 public class AnnexureIIIWorkNotCompleted extends BaseEntity {
-
-    // @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    // @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    // private Users userId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)
     private ApplicationCoreDetails applicationId;
 
-
-    @Column(name = "user_uuid", nullable = false)
-    private String userUuid;
 
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;

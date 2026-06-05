@@ -1,35 +1,23 @@
 package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
-import com.nic.bidder.service.Entity.Users;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Data
-@Table(
-        schema = "application",
-        name = "pwd_banker_certificate"
-)
-
-
-
+@Table(schema = "application", name = "pwd_banker_certificate")
 public class PwdBankerCertificate extends BaseEntity{
-
-    // @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    // @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    // private Users userId;
-    
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)
     private ApplicationCoreDetails applicationId;
-
-    @Column(name = "user_uuid", nullable = false)
-    private String userUuid;
 
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;

@@ -1,38 +1,26 @@
 package com.nic.bidder.service.Entity.Application;
+
 import com.nic.bidder.service.Entity.BaseEntity;
-import com.nic.bidder.service.Entity.Users;
-import lombok.Data;
+import lombok.*;
 import jakarta.persistence.*;
 
-
-
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Data
-@Table(
-    schema = "application",
-    name = "background_declaration"
-)
+@Table(schema = "application", name = "background_declaration")
 public class PwdBackgroundDeclaration extends BaseEntity{
-    // @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    // @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    // private Users userId;
-
-
-    
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)
     private ApplicationCoreDetails applicationId;
-
-    @Column(name = "user_uuid", nullable = false)
-    private String userUuid;
 
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;
 
     @Column(name = "application_no", nullable = false)
     private String applicationNo;
-
 
     @Column(name = "dismissed_government_servant")
     private Boolean dismissedGovernmentServant;

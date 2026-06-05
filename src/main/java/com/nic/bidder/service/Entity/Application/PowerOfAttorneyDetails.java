@@ -14,11 +14,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(name = "power_of_attorney_details", schema = "application")
-
-
-
-
-
 public class PowerOfAttorneyDetails extends BaseEntity {
 
 

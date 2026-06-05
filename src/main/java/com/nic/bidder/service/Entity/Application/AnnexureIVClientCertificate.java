@@ -9,30 +9,17 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(
-        name = "annexure_iv_client_certificate",
-        schema = "application"
-)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-
-
-
+@Table(name = "annexure_iv_client_certificate", schema = "application")
 public class AnnexureIVClientCertificate extends BaseEntity {
-
-    // @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    // @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    // private Users userId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)
     private ApplicationCoreDetails applicationId;
-
-    @Column(name = "user_uuid", nullable = false)
-    private String userUuid;
 
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;

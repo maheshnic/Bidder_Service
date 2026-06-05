@@ -1,32 +1,17 @@
 package com.nic.bidder.service.Entity.Application;
-import com.nic.bidder.service.Entity.BaseEntity;
-import com.nic.bidder.service.Entity.Users;
-import jakarta.persistence.*;
-import lombok.Data;
-import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
 
+import com.nic.bidder.service.Entity.BaseEntity;
+import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
-@Table(
-
-    schema = "application",
-    name = "partner_director_details"
-
-)
-
-
-
-@Data
-
-
-
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Table(schema = "application", name = "partner_director_details")
 public class PartnerDirectorDetails extends BaseEntity{
-
-    // @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    // @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    // private Users userId;
-
-    
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)

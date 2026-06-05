@@ -1,40 +1,23 @@
 package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
-import com.nic.bidder.service.Entity.Users;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
 
 @Entity
-@Table(
-        name = "machinery_tools_plant",
-        schema = "application"
-)
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-
-
-
-
-
+@Table(name = "machinery_tools_plant", schema = "application")
 public class MachineryToolsPlant extends BaseEntity {
-
-    // @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    // @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    // private Users userId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)
     private ApplicationCoreDetails applicationId;
-
-
-    @Column(name = "user_uuid", nullable = false)
-    private String userUuid;
 
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;
