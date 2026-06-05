@@ -38,7 +38,6 @@ public class MachineryToolsPlantServiceImpl
         MachineryToolsPlant entity =
                 MachineryToolsPlant.builder()
                         .applicationId(application)
-                        .userUuid(application.getUserUuid())
                         .applicationUuid(application.getApplicationUuid())
                         .applicationNo(application.getApplicationNo())
                         .machineryName(request.getMachineryName())

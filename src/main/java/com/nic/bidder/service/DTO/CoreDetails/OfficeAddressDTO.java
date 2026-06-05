@@ -1,5 +1,6 @@
 package com.nic.bidder.service.DTO.CoreDetails;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,13 +10,12 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class OfficeAddressDTO {
-
     private Long stateLgdCode;
     private Long districtLgdCode;
     private Long subDistrictLgdCode;
     private Long locationType;
-    private String locationTypeName;
     private String block;
     private String municipalityCorporation;
     private String municipality;

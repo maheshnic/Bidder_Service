@@ -9,6 +9,9 @@ import com.nic.bidder.service.DTO.Enlistment.BankDetailsDTO;
 import com.nic.bidder.service.DTO.Enlistment.EnlistmentDetailsDTO;
 import com.nic.bidder.service.DTO.Enlistment.EnlistmentDocumentType;
 import com.nic.bidder.service.DTO.Enlistment.EnlistmentDocumentUploadDTO;
+import com.nic.bidder.service.DTO.Enlistment.GetBankDetailsDTO;
+import com.nic.bidder.service.DTO.Enlistment.GetUserEnlistmentDTO;
+import com.nic.bidder.service.DTO.Enlistment.OfficeAddressExtendDTO;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
 import com.nic.bidder.service.Document.ImageDTO;
 import com.nic.bidder.service.Entity.Enlistment.BankDetails;
@@ -43,8 +46,10 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
@@ -144,6 +149,19 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         response.put("applicationNo", enlistmentDetails.getApplicationNo());
 
         return ApiResponse.created("Enlistment details saved in Draft successfully", response);
+    }
+
+    @Override
+    public ResponseEntity<ApiResponse<Object>> getUserEnlistments(Long userId, String uuid) {
+        Users user = authService.getUserDetails(userId, uuid);
+
+        List<GetUserEnlistmentDTO> response = enlistmentDetailsRepository
+                .findByUserId_IdAndUserUuid(user.getId(), uuid)
+                .stream()
+                .map(this::mapToGetUserEnlistmentDTO)
+                .toList();
+
+        return ApiResponse.success("User enlistments fetched successfully", response);
     }
 
     @Override
@@ -533,5 +551,115 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
                 .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         int suffix = ThreadLocalRandom.current().nextInt(1000, 10000);
         return "ENL-" + timestamp + "-" + suffix;
+    }
+
+    private GetUserEnlistmentDTO mapToGetUserEnlistmentDTO(EnlistmentDetails entity) {
+        GetUserEnlistmentDTO dto = new GetUserEnlistmentDTO();
+        dto.setApplicationId(entity.getId());
+        dto.setApplicationUuid(entity.getApplicationUuid());
+        dto.setApplicationNo(entity.getApplicationNo());
+        dto.setClassOfContractor(entity.getClassOfContractor());
+        dto.setClassOfContractorName(resolveClassOfContractorName(entity.getClassOfContractor()));
+        dto.setEnlistmentNumber(entity.getEnlistmentNumber());
+        dto.setExpiryDate(entity.getExpiryDate());
+        dto.setApplicantName(entity.getApplicantName());
+        dto.setDateOfBirth(entity.getDateOfBirth());
+        dto.setFatherName(entity.getFatherName());
+        dto.setPanNumber(entity.getPanNumber());
+        dto.setAadhaarNumber(entity.getAadhaarNumber());
+        dto.setGstNumber(entity.getGstNumber());
+        dto.setMobileNumber(entity.getMobileNumber());
+        dto.setEmailAddress(entity.getEmailAddress());
+        dto.setIsOutsideTripura(entity.getIsOutsideTripura());
+        dto.setOfficeAddress(mapOfficeAddress(entity.getId()));
+        dto.setBankDetails(mapBankDetails(entity.getId()));
+        return dto;
+    }
+
+    private String resolveClassOfContractorName(Long classOfContractor) {
+        if (classOfContractor == null) {
+            return null;
+        }
+        return finClientService.getClassById(classOfContractor).getName();
+    }
+
+    private OfficeAddressExtendDTO mapOfficeAddress(Long applicationId) {
+        Optional<EnlistmentOfficeAddressDetails> officeAddress = officeAddressRepository.findByApplicationId_Id(applicationId);
+        if (officeAddress.isEmpty()) {
+            return null;
+        }
+
+        EnlistmentOfficeAddressDetails entity = officeAddress.get();
+        OfficeAddressExtendDTO dto = new OfficeAddressExtendDTO();
+        dto.setStateLgdCode(entity.getStateLgd());
+        dto.setDistrictLgdCode(entity.getDistrictLgd());
+        dto.setSubDistrictLgdCode(entity.getSubDivisionId());
+        dto.setLocationType(entity.getLocationType());
+        dto.setBlock(entity.getBlockName());
+        dto.setMunicipalityCorporation(entity.getMunicipalCorporationName());
+        dto.setMunicipality(entity.getMunicipalityName());
+        dto.setNagarPanchayat(entity.getNagarPanchayatName());
+        dto.setAdcBlock(entity.getAdcBlockName());
+        dto.setVillageCouncil(entity.getVillageCouncilName());
+        dto.setWard(entity.getWardName());
+        dto.setGramPanchayat(entity.getGramPanchayatName());
+        dto.setHabitatAreaHouse(entity.getHabitation());
+        dto.setPoliceStation(entity.getPoliceStationName());
+        dto.setPostOffice(entity.getPostOfficeName());
+        dto.setTownVillageWard(entity.getTownVillageWardNo());
+        dto.setFlatStreetArea(entity.getFlatNoStreetNo());
+        dto.setPinCode(entity.getPinCode());
+        dto.setAddressSame(Boolean.TRUE.equals(entity.getIsHeadOfficeSameAsRegdOffice()));
+        dto.setHeadOfficeAddress(entity.getHeadOfficeAddress());
+        dto.setStateName(resolveStateName(entity.getStateLgd()));
+        dto.setDistrictName(resolveDistrictName(entity.getStateLgd(), entity.getDistrictLgd()));
+        dto.setSubDistrictName(resolveSubDistrictName(entity.getSubDivisionId()));
+        dto.setLocationTypeName(resolveLocationTypeName(entity.getLocationType()));
+        return dto;
+    }
+
+    private GetBankDetailsDTO mapBankDetails(Long applicationId) {
+        Optional<BankDetails> bankDetails = bankDetailsRepository.findByApplicationId_Id(applicationId);
+        if (bankDetails.isEmpty()) {
+            return null;
+        }
+
+        BankDetails entity = bankDetails.get();
+        GetBankDetailsDTO dto = new GetBankDetailsDTO();
+        dto.setBankId(entity.getBankId());
+        dto.setBankName(entity.getBankName());
+        dto.setAccountNumber(entity.getBankAccountNumber());
+        dto.setIfscCode(entity.getIfscCode());
+        dto.setBankBranchName(entity.getBankBranchName());
+        dto.setAccountHolderName(entity.getAccountHolderName());
+        return dto;
+    }
+
+    private String resolveStateName(Long stateLgd) {
+        if (stateLgd == null) {
+            return null;
+        }
+        return finClientService.stateLgd(stateLgd).getStateName();
+    }
+
+    private String resolveDistrictName(Long stateLgd, Long districtLgd) {
+        if (stateLgd == null || districtLgd == null) {
+            return null;
+        }
+        return finClientService.districtLgd(stateLgd, districtLgd).getDistrictName();
+    }
+
+    private String resolveSubDistrictName(Long subDistrictLgd) {
+        if (subDistrictLgd == null) {
+            return null;
+        }
+        return finClientService.subDistrictLgd(subDistrictLgd).getSubDistrictEnglishName();
+    }
+
+    private String resolveLocationTypeName(Long locationType) {
+        if (locationType == null) {
+            return null;
+        }
+        return finClientService.getLocationTypeById(locationType).getLocationTypeName();
     }
 }

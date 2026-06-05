@@ -7,6 +7,8 @@ public interface EBGEnlistmentService {
 
     ResponseEntity<ApiResponse<Object>> enlistmentDetails(Long userId, String uuid, String dataJson);
 
+    ResponseEntity<ApiResponse<Object>> getUserEnlistments(Long userId, String uuid);
+
     ResponseEntity<ApiResponse<Object>> verifyEbgMobile(Long userId, String uuid, String dataJson);
 
     ResponseEntity<ApiResponse<Object>> confirmEbgMobile(Long userId, String uuid, String dataJson);

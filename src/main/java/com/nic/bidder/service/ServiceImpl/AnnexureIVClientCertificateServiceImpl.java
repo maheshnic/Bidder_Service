@@ -38,7 +38,6 @@ public class AnnexureIVClientCertificateServiceImpl
         AnnexureIVClientCertificate entity =
                 AnnexureIVClientCertificate.builder()
                         .applicationId(application)
-                        .userUuid(application.getUserUuid())
                         .applicationUuid(application.getApplicationUuid())
                         .applicationNo(application.getApplicationNo())
                         .workName(request.getWorkName())

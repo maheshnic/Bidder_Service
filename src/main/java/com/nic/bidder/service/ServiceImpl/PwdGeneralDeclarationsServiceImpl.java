@@ -38,10 +38,8 @@ public class PwdGeneralDeclarationsServiceImpl
         }
 
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-                PwdGeneralDeclarations entity =
-                PwdGeneralDeclarations.builder()
+                PwdGeneralDeclarations entity = PwdGeneralDeclarations.builder()
                         .applicationId(application)
-                        .userUuid(application.getUserUuid())
                         .applicationUuid(application.getApplicationUuid())
                         .applicationNo(application.getApplicationNo())
                         .alreadyEnlistedWithPwd(request.getAlreadyEnlistedWithPwd())

@@ -9,6 +9,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @Table(name = "pwd_general_declarations", schema = "application")
 public class PwdGeneralDeclarations extends BaseEntity {
 

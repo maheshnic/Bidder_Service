@@ -65,6 +65,18 @@ public class EBGEnlistmentController {
         return ebgEnlistmentService.confirmEbgMobile(userId, uuid, dataJson);
     }
 
+    @GetMapping("list")
+    @Operation(summary = "Get user enlistments")
+    public ResponseEntity<ApiResponse<Object>> getUserEnlistments(@RequestHeader("Authorization") String authorizationHeader,
+                                                                  @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgEnlistmentService.getUserEnlistments(userId, uuid);
+    }
+
     @PostMapping("/submit-documents")
     @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = EnlistmentDocumentUploadDTO.class))))
     public ResponseEntity<ApiResponse<Object>> submitEnlistmentDocuments(@RequestHeader("Authorization") String authorizationHeader,
