@@ -2,16 +2,14 @@ package com.nic.bidder.service.Service;
 
 import com.nic.bidder.service.DTO.Payload.MachineryToolsPlantRequest;
 import com.nic.bidder.service.Entity.Application.MachineryToolsPlant;
-
-import java.util.List;
+import com.nic.bidder.service.Response.ApiResponse;
+import org.springframework.http.ResponseEntity;
 
 public interface MachineryToolsPlantService {
 
-    MachineryToolsPlant save(
-            MachineryToolsPlantRequest request);
+    ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson);
 
-    List<MachineryToolsPlant> getByBidderId(
-            Long bidderId);
+    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId);
 
     MachineryToolsPlant update(
             Long id,

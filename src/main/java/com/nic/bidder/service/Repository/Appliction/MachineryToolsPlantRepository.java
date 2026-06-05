@@ -8,5 +8,5 @@ import java.util.List;
 public interface MachineryToolsPlantRepository
         extends JpaRepository<MachineryToolsPlant, Long> {
 
-    List<MachineryToolsPlant> findByBidderId(Long bidderId);
+    List<MachineryToolsPlant> findByUserId(Long userId);
 }

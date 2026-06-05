@@ -6,9 +6,12 @@ import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIRequest;
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIResponse;
 import com.nic.bidder.service.Entity.Application.AnnexureIII;
 import com.nic.bidder.service.Repository.Appliction.AnnexureIIIRepository;
+import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AnnexureIIIService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,31 +21,30 @@ import java.util.stream.Collectors;
 public class AnnexureIIIServiceImpl implements AnnexureIIIService {
 
     private final AnnexureIIIRepository repository;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public AnnexureIIIResponse save(AnnexureIIIRequest request) {
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson) {
+        AnnexureIIIRequest request;
+        try {
+            request = objectMapper.readValue(dataJson, AnnexureIIIRequest.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
 
-        AnnexureIII entity = mapToEntity(request);
+        AnnexureIII entity = mapToEntity(userId, request);
 
-        return mapToResponse(repository.save(entity));
+        return ApiResponse.created("Annexure III saved successfully", mapToResponse(repository.save(entity)));
     }
 
     @Override
-    public AnnexureIIIResponse getById(Long id) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId) {
 
-        AnnexureIII entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Record not found"));
-
-        return mapToResponse(entity);
-    }
-
-    @Override
-    public List<AnnexureIIIResponse> getByBidderId(Long bidderId) {
-
-        return repository.findByBidderId(bidderId)
+        List<AnnexureIIIResponse> response = repository.findByUserId(userId)
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+        return ApiResponse.success(response);
     }
 
     @Override
@@ -52,7 +54,6 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
         AnnexureIII entity = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Record not found"));
 
-        entity.setBidderId(request.getBidderId());
         entity.setWorkName(request.getWorkName());
         entity.setAgreementNo(request.getAgreementNo());
         entity.setAgreementDate(request.getAgreementDate());
@@ -76,10 +77,10 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
         repository.deleteById(id);
     }
 
-    private AnnexureIII mapToEntity(AnnexureIIIRequest request) {
+    private AnnexureIII mapToEntity(Long userId, AnnexureIIIRequest request) {
 
         return AnnexureIII.builder()
-                .bidderId(request.getBidderId())
+                .userId(userId)
                 .workName(request.getWorkName())
                 .agreementNo(request.getAgreementNo())
                 .agreementDate(request.getAgreementDate())
@@ -101,7 +102,7 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
 
         return AnnexureIIIResponse.builder()
                 .id(entity.getId())
-                .bidderId(entity.getBidderId())
+                .userId(entity.getUserId())
                 .workName(entity.getWorkName())
                 .agreementNo(entity.getAgreementNo())
                 .agreementDate(entity.getAgreementDate())

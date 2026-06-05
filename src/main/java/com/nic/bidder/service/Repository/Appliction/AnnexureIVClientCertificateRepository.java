@@ -8,5 +8,5 @@ import java.util.List;
 public interface AnnexureIVClientCertificateRepository
         extends JpaRepository<AnnexureIVClientCertificate, Long> {
 
-    List<AnnexureIVClientCertificate> findByBidderId(Long bidderId);
+    List<AnnexureIVClientCertificate> findByUserId(Long userId);
 }

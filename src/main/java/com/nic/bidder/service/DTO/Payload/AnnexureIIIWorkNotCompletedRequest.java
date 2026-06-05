@@ -8,8 +8,6 @@ import java.time.LocalDate;
 @Data
 public class AnnexureIIIWorkNotCompletedRequest {
 
-    private Long bidderId;
-
     private String workName;
 
     private String agreementNo;

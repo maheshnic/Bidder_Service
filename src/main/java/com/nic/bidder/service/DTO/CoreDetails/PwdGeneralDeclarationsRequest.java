@@ -4,8 +4,6 @@ import lombok.Data;
 @Data
 public class PwdGeneralDeclarationsRequest {
 
-    private Long bidderId;
-
     private Boolean alreadyEnlistedWithPwd;
 
     private Boolean nearRelativeWorkingInPwd;

@@ -9,8 +9,6 @@ import java.time.LocalDate;
 @Data
 public class AnnexureIIIRequest {
 
-    private Long bidderId;
-
     private String workName;
 
     private String agreementNo;

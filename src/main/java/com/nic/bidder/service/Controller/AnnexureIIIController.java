@@ -1,42 +1,50 @@
 package com.nic.bidder.service.Controller;
 
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIRequest;
-import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIResponse;
+import com.nic.bidder.service.Response.ApiResponse;
+import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.AnnexureIIIService;
+import com.nic.bidder.service.Util.JwtUtil;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/annexure-iii")
 @RequiredArgsConstructor
 public class AnnexureIIIController {
 
+    private final JwtUtil jwtUtil;
+    private final AuthService authService;
     private final AnnexureIIIService service;
 
     @PostMapping
-    public ResponseEntity<AnnexureIIIResponse> save(
-            @RequestBody AnnexureIIIRequest request) {
-
-        return ResponseEntity.ok(service.save(request));
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIRequest.class))))
+    public ResponseEntity<ApiResponse<Object>> save(@RequestHeader("Authorization") String authorizationHeader,
+                                                    @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+                                                    @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        return service.save(userId, dataJson);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<AnnexureIIIResponse> getById(
-            @PathVariable Long id) {
-
-        return ResponseEntity.ok(service.getById(id));
+    @PostMapping("/details")
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIRequest.class))))
+    public ResponseEntity<ApiResponse<Object>> getByUserId(@RequestHeader("Authorization") String authorizationHeader,
+                                                           @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+                                                           @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        return service.getByUserId(userId);
     }
-
-    @GetMapping("/bidder/{bidderId}")
-    public ResponseEntity<List<AnnexureIIIResponse>> getByBidderId(
-            @PathVariable Long bidderId) {
-
-        return ResponseEntity.ok(service.getByBidderId(bidderId));
-    }
-
 }

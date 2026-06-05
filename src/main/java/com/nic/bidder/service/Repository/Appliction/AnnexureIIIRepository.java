@@ -11,5 +11,5 @@ import java.util.List;
 @Repository
 public interface AnnexureIIIRepository extends JpaRepository<AnnexureIII, Long> {
 
-    List<AnnexureIII> findByBidderId(Long bidderId);
+    List<AnnexureIII> findByUserId(Long userId);
 }

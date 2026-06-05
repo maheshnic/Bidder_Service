@@ -1,15 +1,14 @@
 package com.nic.bidder.service.Service;
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIRequest;
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIResponse;
-import java.util.List;
+import com.nic.bidder.service.Response.ApiResponse;
+import org.springframework.http.ResponseEntity;
 
 public interface AnnexureIIIService {
 
-    AnnexureIIIResponse save(AnnexureIIIRequest request);
+    ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson);
 
-    AnnexureIIIResponse getById(Long id);
-
-    List<AnnexureIIIResponse> getByBidderId(Long bidderId);
+    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId);
 
     AnnexureIIIResponse update(Long id, AnnexureIIIRequest request);
 

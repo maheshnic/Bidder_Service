@@ -3,11 +3,12 @@ package com.nic.bidder.service.ServiceImpl;
 import com.nic.bidder.service.DTO.Payload.AnnexureIIIWorkNotCompletedRequest;
 import com.nic.bidder.service.Entity.Application.AnnexureIIIWorkNotCompleted;
 import com.nic.bidder.service.Repository.Appliction.AnnexureIIIWorkNotCompletedRepository;
+import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AnnexureIIIWorkNotCompletedService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -15,19 +16,24 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
         implements AnnexureIIIWorkNotCompletedService {
 
     private final AnnexureIIIWorkNotCompletedRepository repository;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public AnnexureIIIWorkNotCompleted save(
-            AnnexureIIIWorkNotCompletedRequest request) {
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson) {
+        AnnexureIIIWorkNotCompletedRequest request;
+        try {
+            request = objectMapper.readValue(dataJson, AnnexureIIIWorkNotCompletedRequest.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
 
-        return repository.save(mapToEntity(request));
+        return ApiResponse.created("Annexure III work not completed saved successfully", repository.save(mapToEntity(userId, request)));
     }
 
     @Override
-    public List<AnnexureIIIWorkNotCompleted> getByBidderId(
-            Long bidderId) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId) {
 
-        return repository.findByBidderId(bidderId);
+        return ApiResponse.success(repository.findByUserId(userId));
     }
 
     @Override
@@ -38,7 +44,6 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
         AnnexureIIIWorkNotCompleted entity = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Record not found"));
 
-        entity.setBidderId(request.getBidderId());
         entity.setWorkName(request.getWorkName());
         entity.setAgreementNo(request.getAgreementNo());
         entity.setAgreementDate(request.getAgreementDate());
@@ -60,10 +65,11 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
     }
 
     private AnnexureIIIWorkNotCompleted mapToEntity(
+            Long userId,
             AnnexureIIIWorkNotCompletedRequest request) {
 
         return AnnexureIIIWorkNotCompleted.builder()
-                .bidderId(request.getBidderId())
+                .userId(userId)
                 .workName(request.getWorkName())
                 .agreementNo(request.getAgreementNo())
                 .agreementDate(request.getAgreementDate())

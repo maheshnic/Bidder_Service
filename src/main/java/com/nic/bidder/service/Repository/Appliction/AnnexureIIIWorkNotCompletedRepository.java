@@ -8,5 +8,5 @@ import java.util.List;
 public interface AnnexureIIIWorkNotCompletedRepository
         extends JpaRepository<AnnexureIIIWorkNotCompleted, Long> {
 
-    List<AnnexureIIIWorkNotCompleted> findByBidderId(Long bidderId);
+    List<AnnexureIIIWorkNotCompleted> findByUserId(Long userId);
 }

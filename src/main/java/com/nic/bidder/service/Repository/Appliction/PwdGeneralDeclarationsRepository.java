@@ -10,5 +10,5 @@ import java.util.Optional;
 public interface PwdGeneralDeclarationsRepository
         extends JpaRepository<PwdGeneralDeclarations, Long> {
 
-    Optional<PwdGeneralDeclarations> findByBidderId(Long bidderId);
+    Optional<PwdGeneralDeclarations> findByUserId(Long userId);
 }

@@ -7,8 +7,6 @@ import java.time.LocalDate;
 @Data
 public class MachineryToolsPlantRequest {
 
-    private Long bidderId;
-
     private String machineryName;
 
     private LocalDate purchaseDate;

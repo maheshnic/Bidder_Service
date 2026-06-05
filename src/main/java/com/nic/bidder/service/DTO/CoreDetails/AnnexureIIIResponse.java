@@ -13,7 +13,7 @@ public class AnnexureIIIResponse {
 
     private Long id;
 
-    private Long bidderId;
+    private Long userId;
 
     private String workName;
 

@@ -1,6 +1,7 @@
 package com.nic.bidder.service.Entity.Application;
 
 
+import com.nic.bidder.service.Entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,13 +15,10 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AnnexureIII {
+public class AnnexureIII extends BaseEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    private Long bidderId;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     private String workName;
 

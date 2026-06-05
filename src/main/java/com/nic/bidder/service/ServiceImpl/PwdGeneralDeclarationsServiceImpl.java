@@ -6,9 +6,12 @@ import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsRequest;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsResponse;
 import com.nic.bidder.service.Entity.Application.PwdGeneralDeclarations;
 import com.nic.bidder.service.Repository.Appliction.PwdGeneralDeclarationsRepository;
+import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.PwdGeneralDeclarationsService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -16,14 +19,20 @@ public class PwdGeneralDeclarationsServiceImpl
         implements PwdGeneralDeclarationsService {
 
     private final PwdGeneralDeclarationsRepository repository;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public PwdGeneralDeclarationsResponse save(
-            PwdGeneralDeclarationsRequest request) {
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson) {
+        PwdGeneralDeclarationsRequest request;
+        try {
+            request = objectMapper.readValue(dataJson, PwdGeneralDeclarationsRequest.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
 
         PwdGeneralDeclarations entity =
                 PwdGeneralDeclarations.builder()
-                        .bidderId(request.getBidderId())
+                        .userId(userId)
                         .alreadyEnlistedWithPwd(request.getAlreadyEnlistedWithPwd())
                         .nearRelativeWorkingInPwd(request.getNearRelativeWorkingInPwd())
                         .totalTechnicalStaff(request.getTotalTechnicalStaff())
@@ -33,19 +42,18 @@ public class PwdGeneralDeclarationsServiceImpl
 
         entity = repository.save(entity);
 
-        return map(entity);
+        return ApiResponse.created("PWD general declarations saved successfully", map(entity));
     }
 
     @Override
-    public PwdGeneralDeclarationsResponse getByBidderId(
-            Long bidderId) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId) {
 
         PwdGeneralDeclarations entity =
-                repository.findByBidderId(bidderId)
+                repository.findByUserId(userId)
                         .orElseThrow(() ->
                                 new RuntimeException("Data not found"));
 
-        return map(entity);
+        return ApiResponse.success(map(entity));
     }
 
     @Override
@@ -88,7 +96,7 @@ public class PwdGeneralDeclarationsServiceImpl
 
         return PwdGeneralDeclarationsResponse.builder()
                 .id(entity.getId())
-                .bidderId(entity.getBidderId())
+                .userId(entity.getUserId())
                 .alreadyEnlistedWithPwd(entity.getAlreadyEnlistedWithPwd())
                 .nearRelativeWorkingInPwd(entity.getNearRelativeWorkingInPwd())
                 .totalTechnicalStaff(entity.getTotalTechnicalStaff())

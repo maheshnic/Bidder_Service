@@ -3,14 +3,14 @@ package com.nic.bidder.service.Service;
 
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsRequest;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsResponse;
+import com.nic.bidder.service.Response.ApiResponse;
+import org.springframework.http.ResponseEntity;
 
 public interface PwdGeneralDeclarationsService {
 
-    PwdGeneralDeclarationsResponse save(
-            PwdGeneralDeclarationsRequest request);
+    ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson);
 
-    PwdGeneralDeclarationsResponse getByBidderId(
-            Long bidderId);
+    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId);
 
     PwdGeneralDeclarationsResponse update(
             Long id,

@@ -3,11 +3,12 @@ package com.nic.bidder.service.ServiceImpl;
 import com.nic.bidder.service.DTO.Payload.MachineryToolsPlantRequest;
 import com.nic.bidder.service.Entity.Application.MachineryToolsPlant;
 import com.nic.bidder.service.Repository.Appliction.MachineryToolsPlantRepository;
+import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.MachineryToolsPlantService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -15,28 +16,33 @@ public class MachineryToolsPlantServiceImpl
         implements MachineryToolsPlantService {
 
     private final MachineryToolsPlantRepository repository;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public MachineryToolsPlant save(
-            MachineryToolsPlantRequest request) {
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson) {
+        MachineryToolsPlantRequest request;
+        try {
+            request = objectMapper.readValue(dataJson, MachineryToolsPlantRequest.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
 
         MachineryToolsPlant entity =
                 MachineryToolsPlant.builder()
-                        .bidderId(request.getBidderId())
+                        .userId(userId)
                         .machineryName(request.getMachineryName())
                         .purchaseDate(request.getPurchaseDate())
                         .quantity(request.getQuantity())
                         .remarks(request.getRemarks())
                         .build();
 
-        return repository.save(entity);
+        return ApiResponse.created("Machinery tools plant saved successfully", repository.save(entity));
     }
 
     @Override
-    public List<MachineryToolsPlant> getByBidderId(
-            Long bidderId) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId) {
 
-        return repository.findByBidderId(bidderId);
+        return ApiResponse.success(repository.findByUserId(userId));
     }
 
     @Override

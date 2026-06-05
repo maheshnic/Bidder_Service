@@ -8,7 +8,7 @@ public class PwdGeneralDeclarationsResponse {
 
     private Long id;
 
-    private Long bidderId;
+    private Long userId;
 
     private Boolean alreadyEnlistedWithPwd;
 

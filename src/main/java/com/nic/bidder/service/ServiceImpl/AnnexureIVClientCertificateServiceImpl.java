@@ -3,11 +3,12 @@ package com.nic.bidder.service.ServiceImpl;
 import com.nic.bidder.service.DTO.Payload.AnnexureIVClientCertificateRequest;
 import com.nic.bidder.service.Entity.Application.AnnexureIVClientCertificate;
 import com.nic.bidder.service.Repository.Appliction.AnnexureIVClientCertificateRepository;
+import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AnnexureIVClientCertificateService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -15,14 +16,20 @@ public class AnnexureIVClientCertificateServiceImpl
         implements AnnexureIVClientCertificateService {
 
     private final AnnexureIVClientCertificateRepository repository;
+    private final ObjectMapper objectMapper;
 
     @Override
-    public AnnexureIVClientCertificate save(
-            AnnexureIVClientCertificateRequest request) {
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson) {
+        AnnexureIVClientCertificateRequest request;
+        try {
+            request = objectMapper.readValue(dataJson, AnnexureIVClientCertificateRequest.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
 
         AnnexureIVClientCertificate entity =
                 AnnexureIVClientCertificate.builder()
-                        .bidderId(request.getBidderId())
+                        .userId(userId)
                         .workName(request.getWorkName())
                         .agreementNo(request.getAgreementNo())
                         .agreementDate(request.getAgreementDate())
@@ -40,14 +47,13 @@ public class AnnexureIVClientCertificateServiceImpl
                                 request.getEmServicesIncluded())
                         .build();
 
-        return repository.save(entity);
+        return ApiResponse.created("Annexure IV client certificate saved successfully", repository.save(entity));
     }
 
     @Override
-    public List<AnnexureIVClientCertificate> getByBidderId(
-            Long bidderId) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId) {
 
-        return repository.findByBidderId(bidderId);
+        return ApiResponse.success(repository.findByUserId(userId));
     }
 
     @Override
