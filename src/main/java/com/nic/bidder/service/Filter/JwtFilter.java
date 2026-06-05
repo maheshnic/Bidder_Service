@@ -48,7 +48,8 @@ public class JwtFilter extends OncePerRequestFilter {
                 if (username != null && jwtUtil.validateToken(token, username)) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
                     if (!userDetails.isEnabled()) {
-                        chain.doFilter(request, response);
+                        SecurityContextHolder.clearContext();
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User account is inactive");
                         return;
                     }
                     UsernamePasswordAuthenticationToken auth =
