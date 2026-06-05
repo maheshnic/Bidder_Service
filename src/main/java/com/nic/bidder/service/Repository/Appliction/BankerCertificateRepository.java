@@ -10,5 +10,5 @@ public interface BankerCertificateRepository
         extends JpaRepository<PwdBankerCertificate, Long> {
 
     Optional<PwdBankerCertificate>
-    findByApplicationId(Long applicationId);
+    findByApplicationId_Id(Long applicationId);
 }

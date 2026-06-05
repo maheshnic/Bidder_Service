@@ -34,17 +34,4 @@ public class AnnexureIIIWorkNotCompletedController {
         String uuid = jwtUtil.extractUUID(token);
         return service.save(userId, uuid, dataJson);
     }
-
-    @PostMapping("/details")
-    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIWorkNotCompletedRequest.class))))
-    public ResponseEntity<ApiResponse<Object>> getByUserId(@RequestHeader("Authorization") String authorizationHeader,
-                                                           @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-                                                           @RequestPart("data") String dataJson) {
-        authService.requireEncrypted(encryptedFlag);
-        String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
-        Long userId = jwtUtil.extractUserId(token);
-        String uuid = jwtUtil.extractUUID(token);
-        return service.getByUserId(userId, uuid);
-    }
 }

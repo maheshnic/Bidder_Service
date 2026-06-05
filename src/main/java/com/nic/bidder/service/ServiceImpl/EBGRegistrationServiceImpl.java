@@ -43,6 +43,7 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -193,8 +194,6 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
                                                            OfficeAddressDTO officeAddressDTO,
                                                            ApplicationCoreDetailsDTO dto) {
         OfficeAddressDetails officeAddressDetails = new OfficeAddressDetails();
-        officeAddressDetails.setUserId(applicationCoreDetails.getUserId());
-        officeAddressDetails.setUserUuid(applicationCoreDetails.getUserUuid());
         officeAddressDetails.setApplicationId(applicationCoreDetails);
         officeAddressDetails.setApplicationUuid(applicationCoreDetails.getApplicationUuid());
         officeAddressDetails.setApplicationNo(applicationCoreDetails.getApplicationNo());
@@ -205,8 +204,6 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
     private PowerOfAttorneyDetails buildPowerOfAttorneyDetails(ApplicationCoreDetails applicationCoreDetails,
                                                                PowerOfAttorneyDTO powerOfAttorneyDTO) {
         PowerOfAttorneyDetails powerOfAttorneyDetails = new PowerOfAttorneyDetails();
-        powerOfAttorneyDetails.setUserId(applicationCoreDetails.getUserId());
-        powerOfAttorneyDetails.setUserUuid(applicationCoreDetails.getUserUuid());
         powerOfAttorneyDetails.setApplicationId(applicationCoreDetails);
         powerOfAttorneyDetails.setApplicationUuid(applicationCoreDetails.getApplicationUuid());
         powerOfAttorneyDetails.setApplicationNo(applicationCoreDetails.getApplicationNo());

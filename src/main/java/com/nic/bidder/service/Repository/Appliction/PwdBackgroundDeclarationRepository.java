@@ -8,5 +8,5 @@ import java.util.Optional;
 
 public interface PwdBackgroundDeclarationRepository extends JpaRepository<PwdBackgroundDeclaration, Long> {
     Optional<PwdBackgroundDeclaration>
-    findByApplicationId(Long applicationId);
+    findByApplicationId_Id(Long applicationId);
 }

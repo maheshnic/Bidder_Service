@@ -17,6 +17,11 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+
+
+
+
+
 public class MachineryToolsPlant extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

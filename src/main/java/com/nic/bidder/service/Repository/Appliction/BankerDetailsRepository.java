@@ -10,5 +10,5 @@ public interface BankerDetailsRepository
         extends JpaRepository<PwdBankerDetails, Long> {
 
     Optional<PwdBankerDetails>
-    findByApplicationId(Long applicationId);
+    findByApplicationId_Id(Long applicationId);
 }

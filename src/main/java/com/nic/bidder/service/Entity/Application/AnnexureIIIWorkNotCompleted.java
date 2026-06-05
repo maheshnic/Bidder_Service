@@ -15,6 +15,11 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+
+
+
+
+
 public class AnnexureIIIWorkNotCompleted extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

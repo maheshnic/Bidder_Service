@@ -36,21 +36,6 @@ public class PwdClassVController {
                 pwdClassVService.savePartnerDirector(dto));
     }
 
-    @GetMapping("/partner-director/{applicationId}")
-    public ResponseEntity<ApiResponse<Object>> getPartnerDirectors(
-            @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @PathVariable Long applicationId) {
-
-        ResponseEntity<ApiResponse<Object>> tokenError = validateHeaders(authorizationHeader, encryptedFlag);
-        if (tokenError != null) {
-            return tokenError;
-        }
-
-        return ApiResponse.success(
-                pwdClassVService.getPartnerDirecors(applicationId));
-    }
-
     @PostMapping("/background-declaration")
     public ResponseEntity<ApiResponse<Object>> saveBackgroundDeclaration(
             @RequestHeader("Authorization") String authorizationHeader,
@@ -65,21 +50,6 @@ public class PwdClassVController {
         return ApiResponse.created(
                 "Background declaration saved",
                 pwdClassVService.saveBackgroundDeclaration(dto));
-    }
-
-    @GetMapping("/background-declaration/{applicationId}")
-    public ResponseEntity<ApiResponse<Object>> getBackgroundDeclaration(
-            @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @PathVariable Long applicationId) {
-
-        ResponseEntity<ApiResponse<Object>> tokenError = validateHeaders(authorizationHeader, encryptedFlag);
-        if (tokenError != null) {
-            return tokenError;
-        }
-
-        return ApiResponse.success(
-                pwdClassVService.getBackgroundDeclaration(applicationId));
     }
 
     private ResponseEntity<ApiResponse<Object>> validateHeaders(
@@ -115,50 +85,4 @@ public class PwdClassVController {
                         dto,
                         token);
     }
-
-    @GetMapping("/banker-certificate/{applicationId}")
-    public ResponseEntity<ApiResponse<Object>> getBankerCertificate(
-
-            @RequestHeader("Authorization") String authorizationHeader,
-
-            @RequestHeader("X-Encrypted") String encryptedFlag,
-
-            @PathVariable Long applicationId) {
-
-        authService.requireEncrypted(encryptedFlag);
-
-        String token = authService.extractToken(
-                authorizationHeader);
-
-        return pwdClassVService
-                .getBankerCertificate(
-                        applicationId,
-                        token);
-    }
-
-
-    @GetMapping("/banker-details/{applicationId}")
-public ResponseEntity<ApiResponse<Object>>
-getBankerDetails(
-
-        @RequestHeader("Authorization")
-        String authorizationHeader,
-
-        @RequestHeader("X-Encrypted")
-        String encryptedFlag,
-
-        @PathVariable
-        Long applicationId) {
-
-    authService.requireEncrypted(encryptedFlag);
-
-    String token =
-            authService.extractToken(
-                    authorizationHeader);
-
-    return pwdClassVService
-            .getBankerDetails(
-                    applicationId,
-                    token);
-}
 }

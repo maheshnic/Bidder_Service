@@ -15,11 +15,20 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(name = "office_address_details", schema = "application")
+
+
+
+
 public class OfficeAddressDetails extends BaseEntity implements OfficeAddressFields {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)
     private ApplicationCoreDetails applicationId;
+
+
+    // @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    // @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    // private Users userId;
 
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;

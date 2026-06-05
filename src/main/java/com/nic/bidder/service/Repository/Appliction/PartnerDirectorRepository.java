@@ -7,5 +7,5 @@ import java.util.List;
 
 
 public interface PartnerDirectorRepository extends JpaRepository<PartnerDirectorDetails, Long> {
-    List<PartnerDirectorDetails> findByApplicationId(Long applicationId);
+    List<PartnerDirectorDetails> findByApplicationId_Id(Long applicationId);
 }

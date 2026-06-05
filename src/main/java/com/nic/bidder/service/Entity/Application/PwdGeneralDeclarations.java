@@ -11,9 +11,14 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+
+
+
+
+
 public class PwdGeneralDeclarations extends BaseEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+       @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
     private Users userId;
 
@@ -25,6 +30,7 @@ public class PwdGeneralDeclarations extends BaseEntity {
 
     @Column(name = "application_no", nullable = false)
     private String applicationNo;
+
 
     @Column(name = "already_enlisted_with_pwd")
     private Boolean alreadyEnlistedWithPwd;
