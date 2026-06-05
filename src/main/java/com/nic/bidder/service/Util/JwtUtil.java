@@ -1,7 +1,6 @@
 package com.nic.bidder.service.Util;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -23,7 +22,6 @@ public class JwtUtil {
     private String secretBase64;
 
     private static final long expirationSeconds = 60 * 60;
-    private static final long refreshGraceSeconds = 15 * 60;
 
     private final RedisTemplate<String, String> redis;
 
@@ -42,24 +40,12 @@ public class JwtUtil {
                 .parseSignedClaims(token).getPayload();
     }
 
-    private Claims parseAllowExpired(String token) {
-        try {
-            return parse(token);
-        } catch (ExpiredJwtException ex) {
-            return ex.getClaims();
-        }
-    }
-
     public <T> T extractClaim(String token, Function<Claims, T> resolver) {
         return resolver.apply(parse(token));
     }
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
-    }
-
-    public String extractUsernameAllowExpired(String token) {
-        return parseAllowExpired(token).getSubject();
     }
 
     public Date extractExpiration(String token) {
@@ -96,10 +82,6 @@ public class JwtUtil {
         return extractClaim(token, c -> c.get("sid", String.class));
     }
 
-    public String extractJtiAllowExpired(String token) {
-        return parseAllowExpired(token).getId();
-    }
-
     /* ==================== Issue / Validate / Revoke ==================== */
 
     /**
@@ -134,7 +116,7 @@ public class JwtUtil {
 
         // Whitelist this JTI
         String jtiKey = "jwt:jti:" + jti;
-        redis.opsForValue().set(jtiKey, "1", expirationSeconds + refreshGraceSeconds, TimeUnit.SECONDS);
+        redis.opsForValue().set(jtiKey, "1", expirationSeconds, TimeUnit.SECONDS);
 
         // Enforce single active session per username
         String userJtiKey = "jwt:user:" + username + ":jti";
@@ -142,7 +124,7 @@ public class JwtUtil {
         if (prevJti != null) {
             redis.delete("jwt:jti:" + prevJti);
         }
-        redis.opsForValue().set(userJtiKey, jti, expirationSeconds + refreshGraceSeconds, TimeUnit.SECONDS);
+        redis.opsForValue().set(userJtiKey, jti, expirationSeconds, TimeUnit.SECONDS);
 
         return jwt;
     }
@@ -165,40 +147,11 @@ public class JwtUtil {
         }
     }
 
-    /**
-     * Validates a token for refresh purposes.
-     * The token may be expired, but it must still be signed correctly, match the user,
-     * and remain present in the Redis whitelist.
-     */
-    public boolean validateRefreshToken(String token, String expectedUsername) {
-        try {
-            Claims claims = parseAllowExpired(token);
-            String username = claims.getSubject();
-            if (!expectedUsername.equals(username)) {
-                return false;
-            }
-
-            String jti = claims.getId();
-            if (jti == null || jti.isBlank()) {
-                return false;
-            }
-
-            Boolean allowed = redis.hasKey("jwt:jti:" + jti);
-            return allowed != null && allowed;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
     /** Logout/revoke helper */
     public void revokeToken(String token) {
         try {
             String jti = extractJti(token);
             redis.delete("jwt:jti:" + jti);
-            String username = extractUsernameAllowExpired(token);
-            if (username != null && !username.isBlank()) {
-                redis.delete("jwt:user:" + username + ":jti");
-            }
         } catch (Exception ignored) {}
     }
 }

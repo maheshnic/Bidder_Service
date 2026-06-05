@@ -47,11 +47,6 @@ public class JwtFilter extends OncePerRequestFilter {
                 // Validate token against username + Redis JTI whitelist + expiry
                 if (username != null && jwtUtil.validateToken(token, username)) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                    if (!userDetails.isEnabled()) {
-                        SecurityContextHolder.clearContext();
-                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User account is inactive");
-                        return;
-                    }
                     UsernamePasswordAuthenticationToken auth =
                             new UsernamePasswordAuthenticationToken(
                                     userDetails, null, userDetails.getAuthorities());

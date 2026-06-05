@@ -121,16 +121,4 @@ public class FinClientServiceImpl implements FinClientService {
         }
         return masterNatureOfEntityDTO;
     }
-
-    @Override
-    public MasterBankDTO getBankId(Long bankId) {
-        if (bankId == null) {
-            throw new BadRequestException("Bank Id is required");
-        }
-        MasterBankDTO masterBankDTO = finClientMaster.getBankId(bankId);
-        if (masterBankDTO == null) {
-            throw new ResourceNotFoundException("Bank Id not found");
-        }
-        return masterBankDTO;
-    }
 }
