@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/pwd-class-iv")
+@RequestMapping("/pwd-class-iv")
 @RequiredArgsConstructor
 @Tag(name = "PWD Class IV Controller")
 public class PwdClassVController {

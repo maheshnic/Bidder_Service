@@ -16,7 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/annexure-iii")
+@RequestMapping("/annexure-iii")
 @RequiredArgsConstructor
 public class AnnexureIIIController {
 
