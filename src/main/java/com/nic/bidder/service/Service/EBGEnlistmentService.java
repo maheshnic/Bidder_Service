@@ -1,0 +1,15 @@
+package com.nic.bidder.service.Service;
+
+import com.nic.bidder.service.Response.ApiResponse;
+import org.springframework.http.ResponseEntity;
+
+public interface EBGEnlistmentService {
+
+    ResponseEntity<ApiResponse<Object>> enlistmentDetails(Long userId, String uuid, String dataJson);
+
+    ResponseEntity<ApiResponse<Object>> verifyEbgMobile(Long userId, String uuid, String dataJson);
+
+    ResponseEntity<ApiResponse<Object>> confirmEbgMobile(Long userId, String uuid, String dataJson);
+
+    ResponseEntity<ApiResponse<Object>> submitEnlistmentDocuments(Long userId, String uuid, String dataJson);
+}
