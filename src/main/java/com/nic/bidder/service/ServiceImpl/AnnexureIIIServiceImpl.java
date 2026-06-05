@@ -40,16 +40,16 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
         }
 
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-        AnnexureIII entity = mapToEntity(userId, application, request);
+        AnnexureIII entity = mapToEntity(application, request);
 
         return ApiResponse.created("Annexure III saved successfully", mapToResponse(repository.save(entity)));
     }
 
     @Override
     public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
-        getLatestDraftApplication(userId, uuid);
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
-        List<AnnexureIIIResponse> response = repository.findByUserId(userId)
+        List<AnnexureIIIResponse> response = repository.findByUserId(application.getUserId())
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -86,11 +86,11 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
         repository.deleteById(id);
     }
 
-    private AnnexureIII mapToEntity(Long userId, ApplicationCoreDetails application, AnnexureIIIRequest request) {
+    private AnnexureIII mapToEntity(ApplicationCoreDetails application, AnnexureIIIRequest request) {
 
         return AnnexureIII.builder()
-                .userId(userId)
-                .applicationId(application.getId())
+                .userId(application.getUserId())
+                .userUuid(application.getUserUuid())
                 .applicationUuid(application.getApplicationUuid())
                 .applicationNo(application.getApplicationNo())
                 .workName(request.getWorkName())
@@ -114,8 +114,7 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
 
         return AnnexureIIIResponse.builder()
                 .id(entity.getId())
-                .userId(entity.getUserId())
-                .applicationId(entity.getApplicationId())
+                .userId(entity.getUserId().getId())
                 .applicationUuid(entity.getApplicationUuid())
                 .applicationNo(entity.getApplicationNo())
                 .workName(entity.getWorkName())

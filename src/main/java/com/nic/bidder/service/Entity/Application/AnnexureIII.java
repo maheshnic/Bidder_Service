@@ -2,6 +2,7 @@ package com.nic.bidder.service.Entity.Application;
 
 
 import com.nic.bidder.service.Entity.BaseEntity;
+import com.nic.bidder.service.Entity.Users;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,11 +18,12 @@ import java.time.LocalDate;
 @Builder
 public class AnnexureIII extends BaseEntity {
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private Users userId;
 
-    @Column(name = "application_id", nullable = false)
-    private Long applicationId;
+    @Column(name = "user_uuid", nullable = false)
+    private String userUuid;
 
     @Column(name = "application_uuid", nullable = false)
     private String applicationUuid;

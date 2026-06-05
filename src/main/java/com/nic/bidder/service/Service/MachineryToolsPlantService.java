@@ -7,9 +7,9 @@ import org.springframework.http.ResponseEntity;
 
 public interface MachineryToolsPlantService {
 
-    ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson);
+    ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson);
 
-    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId);
+    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid);
 
     MachineryToolsPlant update(
             Long id,

@@ -1,6 +1,7 @@
 package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
+import com.nic.bidder.service.Entity.Users;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,8 +19,18 @@ import java.time.LocalDate;
 @Builder
 public class MachineryToolsPlant extends BaseEntity {
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private Users userId;
+
+    @Column(name = "user_uuid", nullable = false)
+    private String userUuid;
+
+    @Column(name = "application_uuid", nullable = false)
+    private String applicationUuid;
+
+    @Column(name = "application_no", nullable = false)
+    private String applicationNo;
 
     @Column(name = "machinery_name")
     private String machineryName;

@@ -2,10 +2,15 @@ package com.nic.bidder.service.ServiceImpl;
 
 import com.nic.bidder.service.DTO.Payload.AnnexureIIIWorkNotCompletedRequest;
 import com.nic.bidder.service.Entity.Application.AnnexureIIIWorkNotCompleted;
+import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
+import com.nic.bidder.service.Entity.Users;
+import com.nic.bidder.service.Repository.Appliction.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Repository.Appliction.AnnexureIIIWorkNotCompletedRepository;
 import com.nic.bidder.service.Response.ApiResponse;
+import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.AnnexureIIIWorkNotCompletedService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -16,10 +21,12 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
         implements AnnexureIIIWorkNotCompletedService {
 
     private final AnnexureIIIWorkNotCompletedRepository repository;
+    private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
+    private final AuthService authService;
     private final ObjectMapper objectMapper;
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> save(Long userId, String dataJson) {
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson) {
         AnnexureIIIWorkNotCompletedRequest request;
         try {
             request = objectMapper.readValue(dataJson, AnnexureIIIWorkNotCompletedRequest.class);
@@ -27,13 +34,15 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
             return ApiResponse.badRequest("Invalid JSON data", null);
         }
 
-        return ApiResponse.created("Annexure III work not completed saved successfully", repository.save(mapToEntity(userId, request)));
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        return ApiResponse.created("Annexure III work not completed saved successfully", repository.save(mapToEntity(application, request)));
     }
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
-        return ApiResponse.success(repository.findByUserId(userId));
+        return ApiResponse.success(repository.findByUserId(application.getUserId()));
     }
 
     @Override
@@ -65,11 +74,14 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
     }
 
     private AnnexureIIIWorkNotCompleted mapToEntity(
-            Long userId,
+            ApplicationCoreDetails application,
             AnnexureIIIWorkNotCompletedRequest request) {
 
         return AnnexureIIIWorkNotCompleted.builder()
-                .userId(userId)
+                .userId(application.getUserId())
+                .userUuid(application.getUserUuid())
+                .applicationUuid(application.getApplicationUuid())
+                .applicationNo(application.getApplicationNo())
                 .workName(request.getWorkName())
                 .agreementNo(request.getAgreementNo())
                 .agreementDate(request.getAgreementDate())
@@ -82,5 +94,13 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
                 .authorityDetails(request.getAuthorityDetails())
                 .targetCompletionDate(request.getTargetCompletionDate())
                 .build();
+    }
+
+    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
+        Users user = authService.getUserDetails(userId, uuid);
+        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Application core details not found"));
     }
 }

@@ -1,6 +1,7 @@
 package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
+import com.nic.bidder.service.Entity.Users;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,6 +15,13 @@ import lombok.Setter;
 @Entity
 @Table(name = "power_of_attorney_details", schema = "application")
 public class PowerOfAttorneyDetails extends BaseEntity {
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private Users userId;
+
+    @Column(name = "user_uuid", nullable = false)
+    private String userUuid;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)

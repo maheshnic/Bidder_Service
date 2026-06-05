@@ -1,4 +1,5 @@
 package com.nic.bidder.service.Entity.Application;
+import com.nic.bidder.service.Entity.Users;
 import lombok.Data;
 import jakarta.persistence.*;
 
@@ -15,6 +16,13 @@ public class PwdBackgroundDeclaration {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private Users userId;
+
+    @Column(name = "user_uuid", nullable = false)
+    private String userUuid;
 
     @Column(name = "application_id")
     private Long applicationId;
