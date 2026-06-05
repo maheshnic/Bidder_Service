@@ -1,5 +1,6 @@
 package com.nic.bidder.service.Component;
 
+import com.nic.bidder.service.Document.GetImageDTO;
 import com.nic.bidder.service.Document.ImageDTO;
 import com.nic.bidder.service.Response.Response;
 import jakarta.validation.Valid;
@@ -10,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 @FeignClient(name = "EBG-Document", url = "${document.gateway.url}", path = "/api/v1/document/public")
 public interface FinClientDocument {
 
-    @PostMapping("add/photo")
-    Response<Object> savePhotoBase64(@RequestBody @Valid ImageDTO dto);
+    @PostMapping("upload")
+    Response<Object> uploadDocument(@RequestBody @Valid ImageDTO dto);
+
+    @PostMapping("get-document")
+    Response<Object> getDocument(@RequestBody @Valid GetImageDTO dto);
 }

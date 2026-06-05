@@ -443,7 +443,7 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
 
         Response<Object> response;
         try {
-            response = finClientDocument.savePhotoBase64(dto);
+            response = finClientDocument.uploadDocument(dto);
         } catch (RuntimeException ex) {
             throw new IllegalStateException(documentLabel + " upload failed", ex);
         }
