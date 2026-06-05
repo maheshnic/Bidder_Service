@@ -27,7 +27,16 @@ public class CustomUserDetailsService implements UserDetailsService {
             Users userCredential = usersRepository.findByUsername(username)
                     .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
 
-            return new User(userCredential.getUsername(), userCredential.getPasswordHash(), new ArrayList<>());
+            boolean enabled = Boolean.TRUE.equals(userCredential.getIsActive());
+            return new User(
+                    userCredential.getUsername(),
+                    userCredential.getPasswordHash(),
+                    enabled,
+                    true,
+                    true,
+                    true,
+                    new ArrayList<>()
+            );
         } catch (UsernameNotFoundException ex) {
             throw ex;
         } catch (Exception ex) {

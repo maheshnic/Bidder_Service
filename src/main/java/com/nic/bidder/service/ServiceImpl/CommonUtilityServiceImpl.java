@@ -7,7 +7,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.util.Random;
+import java.security.SecureRandom;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -18,7 +18,7 @@ public class CommonUtilityServiceImpl implements CommonUtilityService {
 
     @Override
     public String generateOTP() {
-        Random otp = new Random();
+        SecureRandom otp = new SecureRandom();
         return String.format("%06d", otp.nextInt(1000000));
     }
 

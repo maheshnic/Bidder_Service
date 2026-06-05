@@ -601,8 +601,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public ResponseEntity<ApiResponse<Object>> refreshToken(String token) {
-        String username = jwtUtil.extractUsername(token);
-        if (username == null || username.isBlank() || !jwtUtil.validateToken(token, username)) {
+        String username = jwtUtil.extractUsernameAllowExpired(token);
+        if (username == null || username.isBlank() || !jwtUtil.validateRefreshToken(token, username)) {
             return ApiResponse.unauthorized("Invalid or expired token");
         }
 
