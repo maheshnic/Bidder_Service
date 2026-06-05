@@ -37,7 +37,7 @@ public class AnnexureIVClientCertificateServiceImpl
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
         AnnexureIVClientCertificate entity =
                 AnnexureIVClientCertificate.builder()
-                        .userId(application.getUserId())
+                        .applicationId(application)
                         .userUuid(application.getUserUuid())
                         .applicationUuid(application.getApplicationUuid())
                         .applicationNo(application.getApplicationNo())
@@ -65,7 +65,7 @@ public class AnnexureIVClientCertificateServiceImpl
     public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
-        return ApiResponse.success(repository.findByUserId(application.getUserId()));
+        return ApiResponse.success(repository.findByApplicationId_Id(application.getId()));
     }
 
     @Override

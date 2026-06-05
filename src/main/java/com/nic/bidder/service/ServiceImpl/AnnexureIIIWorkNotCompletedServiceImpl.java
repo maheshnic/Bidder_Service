@@ -44,7 +44,7 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
             AnnexureIIIWorkNotCompletedRequest request) {
 
         return AnnexureIIIWorkNotCompleted.builder()
-                .userId(application.getUserId())
+                .applicationId(application)
                 .userUuid(application.getUserUuid())
                 .applicationUuid(application.getApplicationUuid())
                 .applicationNo(application.getApplicationNo())

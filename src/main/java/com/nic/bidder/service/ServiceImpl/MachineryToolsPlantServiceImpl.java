@@ -37,7 +37,7 @@ public class MachineryToolsPlantServiceImpl
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
         MachineryToolsPlant entity =
                 MachineryToolsPlant.builder()
-                        .userId(application.getUserId())
+                        .applicationId(application)
                         .userUuid(application.getUserUuid())
                         .applicationUuid(application.getApplicationUuid())
                         .applicationNo(application.getApplicationNo())
@@ -54,7 +54,7 @@ public class MachineryToolsPlantServiceImpl
     public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
-        return ApiResponse.success(repository.findByUserId(application.getUserId()));
+        return ApiResponse.success(repository.findByApplicationId_Id(application.getId()));
     }
 
     @Override

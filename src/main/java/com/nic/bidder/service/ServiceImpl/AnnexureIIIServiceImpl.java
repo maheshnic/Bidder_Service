@@ -48,7 +48,7 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
     private AnnexureIII mapToEntity(ApplicationCoreDetails application, AnnexureIIIRequest request) {
 
         return AnnexureIII.builder()
-                .userId(application.getUserId())
+                .applicationId(application)
                 .userUuid(application.getUserUuid())
                 .applicationUuid(application.getApplicationUuid())
                 .applicationNo(application.getApplicationNo())

@@ -38,9 +38,9 @@ public class PwdGeneralDeclarationsServiceImpl
         }
 
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-        PwdGeneralDeclarations entity =
+                PwdGeneralDeclarations entity =
                 PwdGeneralDeclarations.builder()
-                        .userId(application.getUserId())
+                        .applicationId(application)
                         .userUuid(application.getUserUuid())
                         .applicationUuid(application.getApplicationUuid())
                         .applicationNo(application.getApplicationNo())
@@ -61,7 +61,7 @@ public class PwdGeneralDeclarationsServiceImpl
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
         PwdGeneralDeclarations entity =
-                repository.findByUserId(application.getUserId())
+                repository.findByApplicationId_Id(application.getId())
                         .orElseThrow(() ->
                                 new RuntimeException("Data not found"));
 
@@ -108,7 +108,7 @@ public class PwdGeneralDeclarationsServiceImpl
 
         return PwdGeneralDeclarationsResponse.builder()
                 .id(entity.getId())
-                .userId(entity.getUserId().getId())
+                .userId(entity.getApplicationId().getUserId().getId())
                 .alreadyEnlistedWithPwd(entity.getAlreadyEnlistedWithPwd())
                 .nearRelativeWorkingInPwd(entity.getNearRelativeWorkingInPwd())
                 .totalTechnicalStaff(entity.getTotalTechnicalStaff())
