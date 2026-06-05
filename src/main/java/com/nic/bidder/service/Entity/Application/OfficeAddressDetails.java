@@ -1,6 +1,7 @@
 package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
+import com.nic.bidder.service.Entity.OfficeAddressFields;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(name = "office_address_details", schema = "application")
-public class OfficeAddressDetails extends BaseEntity {
+public class OfficeAddressDetails extends BaseEntity implements OfficeAddressFields {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id", referencedColumnName = "id", nullable = false)

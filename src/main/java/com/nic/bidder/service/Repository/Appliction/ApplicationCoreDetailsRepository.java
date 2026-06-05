@@ -36,4 +36,5 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
                                                        Pageable pageable);
 
     boolean existsByPanNumberIgnoreCase(String panNumber);
+    boolean existsByMobileNumber(String mobileNumber);
 }

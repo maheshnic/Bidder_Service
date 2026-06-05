@@ -35,4 +35,7 @@ public interface FinClientMaster {
 
     @GetMapping("applied-as/{appliedAsId}")
     MasterAppliedAsDTO getAppliedAsById(@PathVariable Long appliedAsId);
+
+    @GetMapping("bank/{bankId}")
+    MasterBankDTO getBankId(@PathVariable Long bankId);
 }

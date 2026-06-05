@@ -26,10 +26,7 @@ public class EBGRegistrationController {
     private final EBGRegistrationService ebgRegistrationService;
 
     @PostMapping("/core-details")
-    @Operation(
-            tags = "EBG Registration APIs",
-            requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = ApplicationCoreDetailsDTO.class)))
-    )
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = ApplicationCoreDetailsDTO.class))))
     public ResponseEntity<ApiResponse<Object>> applicationCoreDetails(@RequestHeader("Authorization") String authorizationHeader,
                                                                       @RequestHeader(value = "X-Encrypted") String encryptedFlag,
                                                                       @RequestPart("data") String dataJson) {
@@ -42,10 +39,7 @@ public class EBGRegistrationController {
     }
 
     @PostMapping("/verify-mobile")
-    @Operation(
-            tags = "EBG Registration APIs",
-            requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = VerifyMobileDTO.class)))
-    )
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = VerifyMobileDTO.class))))
     public ResponseEntity<ApiResponse<Object>> verifyEbgMobile(@RequestHeader("Authorization") String authorizationHeader,
                                                                @RequestHeader(value = "X-Encrypted") String encryptedFlag,
                                                                @RequestPart("data") String dataJson) {
@@ -58,10 +52,7 @@ public class EBGRegistrationController {
     }
 
     @PostMapping("/confirm-mobile")
-    @Operation(
-            tags = "EBG Registration APIs",
-            requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = VerifyMobileDTO.class)))
-    )
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = VerifyMobileDTO.class))))
     public ResponseEntity<ApiResponse<Object>> confirmEbgMobile(@RequestHeader("Authorization") String authorizationHeader,
                                                                 @RequestHeader(value = "X-Encrypted") String encryptedFlag,
                                                                 @RequestPart("data") String dataJson) {
