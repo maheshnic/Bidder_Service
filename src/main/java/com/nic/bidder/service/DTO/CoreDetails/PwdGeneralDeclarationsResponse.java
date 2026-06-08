@@ -6,9 +6,7 @@ import lombok.Data;
 @Builder
 public class PwdGeneralDeclarationsResponse {
 
-    private Long id;
-
-    private Long userId;
+    private String applicationId;
 
     private Boolean alreadyEnlistedWithPwd;
 

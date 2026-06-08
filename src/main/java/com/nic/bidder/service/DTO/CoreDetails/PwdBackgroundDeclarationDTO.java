@@ -5,10 +5,7 @@ import lombok.Data;
 
 @Data
 public class PwdBackgroundDeclarationDTO {
-    private Long id;
-    private Long applicationId;
-    private String applicationUuid;
-    private String applicationNo;
+    private String applicationId;
 
     private Boolean dismissedGovernmentServant;
     private String dismissedGovernmentServantRemarks;

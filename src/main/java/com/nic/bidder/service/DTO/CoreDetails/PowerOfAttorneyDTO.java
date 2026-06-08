@@ -11,6 +11,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PowerOfAttorneyDTO {
 
+    private String applicationId;
+
     private String powerOfAttorneyName;
 
     private String liabilities;

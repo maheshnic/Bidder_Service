@@ -7,13 +7,7 @@ import java.time.LocalDate;
 @Data
 public class BankerCertificateDTO {
 
-    private Long id;
-
-    private Long applicationId;
-
-    private String applicationUuid;
-
-    private String applicationNo;
+    private String applicationId;
 
     private String bankName;
 

@@ -4,13 +4,13 @@ import lombok.Data;
 
 @Data
 public class PartnerDirectorDTO {
-    private Long id;
+    // private Long id;
 
-    private Long applicationId;
+    private String applicationId;
     
-    private String applicationUuid;
+    // private String applicationUuid;
     
-    private String applicationNo;
+    // private String applicationNo;
     
     private String partnerDirectorName;
 }

@@ -4,6 +4,8 @@ import lombok.Data;
 @Data
 public class PwdGeneralDeclarationsRequest {
 
+    private String applicationId;
+
     private Boolean alreadyEnlistedWithPwd;
 
     private Boolean nearRelativeWorkingInPwd;

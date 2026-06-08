@@ -5,13 +5,7 @@ import lombok.Data;
 @Data
 public class BankerDetailsDTO {
 
-    private Long id;
-
-    private Long applicationId;
-
-    private String applicationUuid;
-
-    private String applicationNo;
+    private String applicationId;
 
     private String bankerName;
 
