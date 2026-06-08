@@ -77,7 +77,7 @@ public class EBGEnlistmentController {
         return ebgEnlistmentService.getUserEnlistments(userId, uuid);
     }
 
-    @PostMapping("/submit-documents")
+    @PostMapping("submit-documents")
     @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = EnlistmentDocumentUploadDTO.class))))
     public ResponseEntity<ApiResponse<Object>> submitEnlistmentDocuments(@RequestHeader("Authorization") String authorizationHeader,
                                                                          @RequestHeader(value = "X-Encrypted") String encryptedFlag,
