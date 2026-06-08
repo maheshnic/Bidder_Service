@@ -12,10 +12,12 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/annexure-iv-client-certificate")
 @RequiredArgsConstructor
+@Tag(name = "Annexure IV Client Certificate APIs")
 public class AnnexureIVClientCertificateController {
 
     private final JwtUtil jwtUtil;

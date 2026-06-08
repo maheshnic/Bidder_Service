@@ -14,10 +14,12 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/annexure-iii")
 @RequiredArgsConstructor
+@Tag(name = "Annexure III Completed Works APIs")
 public class AnnexureIIIController {
 
     private final JwtUtil jwtUtil;

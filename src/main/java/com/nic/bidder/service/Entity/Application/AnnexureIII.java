@@ -1,6 +1,8 @@
 package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,6 +16,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 @Table(name = "annexure_iii", schema = "application")
+@Tag(name = "Annexure III", description = "Entity representing Annexure III details for an application")
+
 public class AnnexureIII extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

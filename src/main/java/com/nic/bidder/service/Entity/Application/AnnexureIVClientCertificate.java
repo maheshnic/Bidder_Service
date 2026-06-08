@@ -2,6 +2,8 @@ package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
 import com.nic.bidder.service.Entity.Users;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -15,6 +17,8 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 @Table(name = "annexure_iv_client_certificate", schema = "application")
+@Tag(name="Annexure-IV-Client-Certificate ENtity")
+
 public class AnnexureIVClientCertificate extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

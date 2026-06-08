@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/pwd-class-iv")
 @RequiredArgsConstructor
-@Tag(name = "PWD Class IV Controller")
+@Tag(name = "PWD Class IV APIs")
 public class PwdClassVController {
 
     private final PwdClassVService pwdClassVService;
