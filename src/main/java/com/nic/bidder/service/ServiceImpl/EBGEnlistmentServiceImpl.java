@@ -146,6 +146,7 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
+        response.put("applicationId", enlistmentDetails.getId());
         response.put("applicationNo", enlistmentDetails.getApplicationNo());
 
         return ApiResponse.created("Enlistment details saved in Draft successfully", response);
@@ -212,7 +213,7 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
 
         Users user = authService.getUserDetails(userId, uuid);
         EnlistmentDetails enlistmentDetails = enlistmentDetailsRepository
-                .findDraftByUserAndApplicationNo(user, uuid, dto.getApplicationNo())
+                .findDraftByUserAndApplicationNo(user, uuid, dto.getApplicationId(), dto.getApplicationNo())
                 .orElse(null);
         if (enlistmentDetails == null) {
             return ApiResponse.badRequest("Draft enlistment application not found.");
@@ -284,24 +285,16 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
                     enlistmentDetails.setEnlistmentDocument(Boolean.TRUE);
                 }
             }
-            boolean submitted = areAllEnlistmentDocumentsUploaded(enlistmentDetails);
-            if (submitted) {
+            boolean allDocumentsUploaded = areAllEnlistmentDocumentsUploaded(enlistmentDetails);
+            if (allDocumentsUploaded) {
+                enlistmentDetails.setApplicationStatus("DOCUMENTS_UPLOADED");
                 enlistmentDetails.setIsSubmitted(Boolean.TRUE);
-                enlistmentDetails.setApplicationStatus("SUBMITTED");
             }
             enlistmentDetailsRepository.save(enlistmentDetails);
             enlistmentDocumentRepository.save(enlistmentDocument);
 
-            Map<String, Object> response = new LinkedHashMap<>();
-            response.put("applicationNo", enlistmentDetails.getApplicationNo());
-            response.put("documentType", documentType);
-            response.put("documentUuid", uploadedUuid);
-            response.put("isSubmitted", submitted);
-
-            return ApiResponse.created(
-                    submitted ? "Document uploaded and form submitted successfully" : "Document uploaded successfully",
-                    response
-            );
+            return ApiResponse.created(allDocumentsUploaded ? "All documents uploaded successfully"
+                    : "Document uploaded successfully");
         } catch (IllegalArgumentException ex) {
             return ApiResponse.badRequest(ex.getMessage());
         } catch (RuntimeException ex) {
@@ -571,6 +564,12 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         dto.setMobileNumber(entity.getMobileNumber());
         dto.setEmailAddress(entity.getEmailAddress());
         dto.setIsOutsideTripura(entity.getIsOutsideTripura());
+        dto.setPanCard(entity.getPanCard());
+        dto.setAadhaarCard(entity.getAadhaarCard());
+        dto.setBankPassbook(entity.getBankPassbook());
+        dto.setEnlistmentDocument(entity.getEnlistmentDocument());
+        dto.setSubmitted(entity.getIsSubmitted());
+        dto.setApplicationStatus(entity.getApplicationStatus());
         dto.setOfficeAddress(mapOfficeAddress(entity.getId()));
         dto.setBankDetails(mapBankDetails(entity.getId()));
         return dto;

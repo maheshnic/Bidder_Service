@@ -1,5 +1,7 @@
 package com.nic.bidder.service.Filter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.ServiceImpl.CustomUserDetailsService;
 import com.nic.bidder.service.Util.JwtUtil;
 import jakarta.servlet.FilterChain;
@@ -9,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -49,7 +52,8 @@ public class JwtFilter extends OncePerRequestFilter {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
                     if (!userDetails.isEnabled()) {
                         SecurityContextHolder.clearContext();
-                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User account is inactive");
+                        writeJsonError(response,
+                                new ApiResponse<>(false, "User account is inactive", "UNAUTHORIZED"));
                         return;
                     }
                     UsernamePasswordAuthenticationToken auth =
@@ -76,5 +80,11 @@ public class JwtFilter extends OncePerRequestFilter {
             return header.substring(space + 1).trim();
         }
         return null;
+    }
+
+    private void writeJsonError(HttpServletResponse response, Object body) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        new ObjectMapper().writeValue(response.getOutputStream(), body);
     }
 }
