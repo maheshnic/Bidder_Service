@@ -1,5 +1,6 @@
 package com.nic.bidder.service.DTO.Enlistment;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetUserEnlistmentDTO {
     private Long applicationId;
     private String applicationUuid;
@@ -30,6 +32,12 @@ public class GetUserEnlistmentDTO {
     private String mobileNumber;
     private String emailAddress;
     private Boolean isOutsideTripura;
+    private Boolean submitted;
+    private String applicationStatus;
+    private Boolean panCard;
+    private Boolean aadhaarCard;
+    private Boolean bankPassbook;
+    private Boolean enlistmentDocument;
     private OfficeAddressExtendDTO officeAddress;
     private GetBankDetailsDTO bankDetails;
 }

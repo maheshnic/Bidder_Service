@@ -564,6 +564,12 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         dto.setMobileNumber(entity.getMobileNumber());
         dto.setEmailAddress(entity.getEmailAddress());
         dto.setIsOutsideTripura(entity.getIsOutsideTripura());
+        dto.setPanCard(entity.getPanCard());
+        dto.setAadhaarCard(entity.getAadhaarCard());
+        dto.setBankPassbook(entity.getBankPassbook());
+        dto.setEnlistmentDocument(entity.getEnlistmentDocument());
+        dto.setSubmitted(entity.getIsSubmitted());
+        dto.setApplicationStatus(entity.getApplicationStatus());
         dto.setOfficeAddress(mapOfficeAddress(entity.getId()));
         dto.setBankDetails(mapBankDetails(entity.getId()));
         return dto;
