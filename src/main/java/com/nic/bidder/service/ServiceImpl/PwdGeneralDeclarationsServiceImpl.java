@@ -1,5 +1,7 @@
 package com.nic.bidder.service.ServiceImpl;
 
+import com.nic.bidder.service.DTO.CoreDetails.ApplicationCoreDetailsDTO;
+import com.nic.bidder.service.DTO.CoreDetails.ClassWiseDetailsDTO;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsRequest;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsResponse;
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
@@ -14,105 +16,107 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
-public class PwdGeneralDeclarationsServiceImpl
-                implements PwdGeneralDeclarationsService {
+public class PwdGeneralDeclarationsServiceImpl implements PwdGeneralDeclarationsService {
 
-        private final PwdGeneralDeclarationsRepository repository;
-        private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
-        private final AuthService authService;
-        private final ObjectMapper objectMapper;
+    private final PwdGeneralDeclarationsRepository repository;
+    private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
+    private final AuthService authService;
+    private final ObjectMapper objectMapper;
 
-        @Override
-        public ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson) {
-                PwdGeneralDeclarationsRequest request;
-                try {
-                        request = objectMapper.readValue(dataJson, PwdGeneralDeclarationsRequest.class);
-                } catch (Exception ex) {
-                        return ApiResponse.badRequest("Invalid JSON data", null);
-                }
-
-                ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-                PwdGeneralDeclarations entity = PwdGeneralDeclarations.builder()
-                                .applicationId(application)
-                                .applicationUuid(application.getApplicationUuid())
-                                .applicationNo(application.getApplicationNo())
-                                .alreadyEnlistedWithPwd(request.getAlreadyEnlistedWithPwd())
-                                .nearRelativeWorkingInPwd(request.getNearRelativeWorkingInPwd())
-                                .totalTechnicalStaff(request.getTotalTechnicalStaff())
-                                .graduateEngineers(request.getGraduateEngineers())
-                                .diplomaEngineers(request.getDiplomaEngineers())
-                                .build();
-
-                entity = repository.save(entity);
-
-                return ApiResponse.created("PWD general declarations saved successfully", map(entity));
+    @Override
+    public ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson) {
+        PwdGeneralDeclarationsRequest request;
+        try {
+            request = objectMapper.readValue(dataJson, PwdGeneralDeclarationsRequest.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
         }
 
-        @Override
-        public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
-                ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        PwdGeneralDeclarations entity = PwdGeneralDeclarations.builder()
+                .applicationId(application)
+                .applicationUuid(application.getApplicationUuid())
+                .applicationNo(application.getApplicationNo())
+                .alreadyEnlistedWithPwd(request.getAlreadyEnlistedWithPwd())
+                .nearRelativeWorkingInPwd(request.getNearRelativeWorkingInPwd())
+                .totalTechnicalStaff(request.getTotalTechnicalStaff())
+                .graduateEngineers(request.getGraduateEngineers())
+                .diplomaEngineers(request.getDiplomaEngineers())
+                .build();
 
-                PwdGeneralDeclarations entity = repository.findByApplicationId_Id(application.getId())
-                                .orElseThrow(() -> new RuntimeException("Data not found"));
+        entity = repository.save(entity);
 
-                return ApiResponse.success(map(entity));
+        return ApiResponse.created("PWD general declarations saved successfully", map(entity));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid, String dataJson) {
+        ClassWiseDetailsDTO dto;
+        try {
+            dto = objectMapper.readValue(dataJson, ClassWiseDetailsDTO.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
         }
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
-        @Override
-        public PwdGeneralDeclarationsResponse update(
-                        Long id,
-                        PwdGeneralDeclarationsRequest request) {
+        PwdGeneralDeclarations entity = repository.findByApplicationId_Id(application.getId())
+                .orElseThrow(() -> new RuntimeException("Data not found"));
 
-                PwdGeneralDeclarations entity = repository.findById(id)
-                                .orElseThrow(() -> new RuntimeException("Data not found"));
+        return ApiResponse.success(map(entity));
+    }
 
-                entity.setAlreadyEnlistedWithPwd(
-                                request.getAlreadyEnlistedWithPwd());
+    @Override
+    public PwdGeneralDeclarationsResponse update(
+            Long id,
+            PwdGeneralDeclarationsRequest request) {
 
-                entity.setNearRelativeWorkingInPwd(
-                                request.getNearRelativeWorkingInPwd());
+        PwdGeneralDeclarations entity = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Data not found"));
 
-                entity.setTotalTechnicalStaff(
-                                request.getTotalTechnicalStaff());
+        entity.setAlreadyEnlistedWithPwd(
+                request.getAlreadyEnlistedWithPwd());
 
-                entity.setGraduateEngineers(
-                                request.getGraduateEngineers());
+        entity.setNearRelativeWorkingInPwd(
+                request.getNearRelativeWorkingInPwd());
 
-                entity.setDiplomaEngineers(
-                                request.getDiplomaEngineers());
+        entity.setTotalTechnicalStaff(
+                request.getTotalTechnicalStaff());
 
-                repository.save(entity);
+        entity.setGraduateEngineers(
+                request.getGraduateEngineers());
 
-                return map(entity);
-        }
+        entity.setDiplomaEngineers(
+                request.getDiplomaEngineers());
 
-        @Override
-        public void delete(Long id) {
-                repository.deleteById(id);
-        }
+        repository.save(entity);
 
-        private PwdGeneralDeclarationsResponse map(
-                        PwdGeneralDeclarations entity) {
+        return map(entity);
+    }
 
-                return PwdGeneralDeclarationsResponse.builder()
-                                .applicationId(entity.getApplicationUuid())
-                                .alreadyEnlistedWithPwd(entity.getAlreadyEnlistedWithPwd())
-                                .nearRelativeWorkingInPwd(entity.getNearRelativeWorkingInPwd())
-                                .totalTechnicalStaff(entity.getTotalTechnicalStaff())
-                                .graduateEngineers(entity.getGraduateEngineers())
-                                .diplomaEngineers(entity.getDiplomaEngineers())
-                                .build();
-        }
+    private PwdGeneralDeclarationsResponse map(
+            PwdGeneralDeclarations entity) {
 
-        private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
-                Users user = authService.getUserDetails(userId, uuid);
-                return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
-                                .stream()
-                                .findFirst()
-                                .orElseThrow(() -> new RuntimeException("Application core details not found"));
-        }
+        return PwdGeneralDeclarationsResponse.builder()
+                .applicationId(entity.getApplicationUuid())
+                .alreadyEnlistedWithPwd(entity.getAlreadyEnlistedWithPwd())
+                .nearRelativeWorkingInPwd(entity.getNearRelativeWorkingInPwd())
+                .totalTechnicalStaff(entity.getTotalTechnicalStaff())
+                .graduateEngineers(entity.getGraduateEngineers())
+                .diplomaEngineers(entity.getDiplomaEngineers())
+                .build();
+    }
+
+    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
+        Users user = authService.getUserDetails(userId, uuid);
+        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Application core details not found"));
+    }
 }

@@ -10,11 +10,7 @@ public interface PwdGeneralDeclarationsService {
 
     ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson);
 
-    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid);
+    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid, String dataJson);
 
-    PwdGeneralDeclarationsResponse update(
-            Long id,
-            PwdGeneralDeclarationsRequest request);
-
-    void delete(Long id);
+    PwdGeneralDeclarationsResponse update(Long id, PwdGeneralDeclarationsRequest request);
 }

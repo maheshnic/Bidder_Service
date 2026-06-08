@@ -25,12 +25,12 @@ import com.nic.bidder.service.Util.JwtUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,71 +51,74 @@ public class MasterController {
     private final PwdClassVService pwdClassVService;
     private final PwdGeneralDeclarationsService pwdGeneralDeclarationsService;
 
-    // Saves Annexure III completed works for the authenticated user using encrypted
-    // multipart data.
-    @Tag(name = "Annexure III Completed Works APIs")
+    /// Don't User RequestBody user only RequestPart
+
     @PostMapping("/annexure-iii")
-    @Operation(requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIRequest.class))))
-    public ResponseEntity<ApiResponse<Object>> saveAnnexureIII(
-            @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return annexureIIIService.save(tokenDetails.userId(), tokenDetails.uuid(), dataJson);
+    @Operation(tags= "Annexure III Completed Works APIs", requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIRequest.class))))
+    public ResponseEntity<ApiResponse<Object>> saveAnnexureIII(@RequestHeader("Authorization") String authorizationHeader,
+                                                               @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+                                                               @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return annexureIIIService.save(userId, uuid, dataJson);
     }
 
-    // Saves Annexure III work-not-completed details for the authenticated user
-    // using encrypted multipart data.
     @Tag(name = "Annexure III Work Not Completed APIs")
     @PostMapping("/annexure-iii-work-not-completed")
-    @Operation(requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIWorkNotCompletedRequest.class))))
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIWorkNotCompletedRequest.class))))
     public ResponseEntity<ApiResponse<Object>> saveAnnexureIIIWorkNotCompleted(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
             @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return annexureIIIWorkNotCompletedService.save(tokenDetails.userId(), tokenDetails.uuid(), dataJson);
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return annexureIIIWorkNotCompletedService.save(userId, uuid, dataJson);
     }
 
     // Saves Annexure IV client certificate details for the authenticated user using
     // encrypted multipart data.
     @Tag(name = "Annexure IV Client Certificate APIs")
     @PostMapping("/annexure-iv-client-certificate")
-    @Operation(requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIVClientCertificateRequest.class))))
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIVClientCertificateRequest.class))))
     public ResponseEntity<ApiResponse<Object>> saveAnnexureIVClientCertificate(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
             @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return annexureIVClientCertificateService.save(tokenDetails.userId(), tokenDetails.uuid(), dataJson);
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return annexureIVClientCertificateService.save(userId, uuid, dataJson);
     }
 
     // Returns Annexure IV client certificate details for the authenticated user.
     @Tag(name = "Annexure IV Client Certificate APIs")
     @PostMapping("/annexure-iv-client-certificate/details")
-    @Operation(requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIVClientCertificateRequest.class))))
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIVClientCertificateRequest.class))))
     public ResponseEntity<ApiResponse<Object>> getAnnexureIVClientCertificateDetails(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
             @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return annexureIVClientCertificateService.getByUserId(tokenDetails.userId(), tokenDetails.uuid());
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return annexureIVClientCertificateService.getByUserId(userId, uuid);
     }
 
     // Saves the decision section after validating authorization and encrypted
     // request headers.
+
+
+
     @Tag(name = "Decision Section APIs")
     @PostMapping("/decision-section/save")
     public ResponseEntity<ApiResponse<Object>> saveDecisionSection(
@@ -145,26 +148,28 @@ public class MasterController {
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
             @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return machineryToolsPlantService.save(tokenDetails.userId(), tokenDetails.uuid(), dataJson);
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return machineryToolsPlantService.save(userId, uuid, dataJson);
     }
 
     // Returns machinery, tools, and plant details for the authenticated user.
     @Tag(name = "Machinery Tools Plant Details APIs")
     @PostMapping("/machinery-tools-plant/details")
-    @Operation(requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(schema = @Schema(implementation = MachineryToolsPlantRequest.class))))
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = MachineryToolsPlantRequest.class))))
     public ResponseEntity<ApiResponse<Object>> getMachineryToolsPlantDetails(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
             @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return machineryToolsPlantService.getByUserId(tokenDetails.userId(), tokenDetails.uuid());
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return machineryToolsPlantService.getByUserId(userId, uuid);
     }
 
     // Saves PWD Class IV partner/director details after validating authorization
@@ -218,26 +223,27 @@ public class MasterController {
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
             @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return pwdGeneralDeclarationsService.save(tokenDetails.userId(), tokenDetails.uuid(), dataJson);
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return pwdGeneralDeclarationsService.save(userId, uuid, dataJson);
     }
 
     // Returns PWD general declaration details for the authenticated user.
     @Tag(name = "PWD General Declarations Details APIs")
     @PostMapping("/pwd-general-declarations/details")
-    @Operation(requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(schema = @Schema(implementation = PwdGeneralDeclarationsRequest.class))))
-    public ResponseEntity<ApiResponse<Object>> getPwdGeneralDeclarationsDetails(
-            @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @RequestPart("data") String dataJson) {
-        UserTokenDetails tokenDetails = getUserTokenDetails(authorizationHeader, encryptedFlag);
-        if (tokenDetails.tokenError() != null) {
-            return tokenDetails.tokenError();
-        }
-        return pwdGeneralDeclarationsService.getByUserId(tokenDetails.userId(), tokenDetails.uuid());
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = PwdGeneralDeclarationsRequest.class))))
+    public ResponseEntity<ApiResponse<Object>> getPwdGeneralDeclarationsDetails(@RequestHeader("Authorization") String authorizationHeader,
+                                                                                @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+                                                                                @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return pwdGeneralDeclarationsService.getByUserId(userId, uuid, dataJson);
     }
 
     private ResponseEntity<ApiResponse<Object>> validateToken(String authorizationHeader, String encryptedFlag) {
@@ -247,17 +253,5 @@ public class MasterController {
             return ApiResponse.badRequest("Authorization token not found");
         }
         return null;
-    }
-
-    private UserTokenDetails getUserTokenDetails(String authorizationHeader, String encryptedFlag) {
-        authService.requireEncrypted(encryptedFlag);
-        String token = authService.extractToken(authorizationHeader);
-        if (token == null) {
-            return new UserTokenDetails(null, null, ApiResponse.badRequest("Authorization token not found"));
-        }
-        return new UserTokenDetails(jwtUtil.extractUserId(token), jwtUtil.extractUUID(token), null);
-    }
-
-    private record UserTokenDetails(Long userId, String uuid, ResponseEntity<ApiResponse<Object>> tokenError) {
     }
 }
