@@ -284,24 +284,16 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
                     enlistmentDetails.setEnlistmentDocument(Boolean.TRUE);
                 }
             }
-            boolean submitted = areAllEnlistmentDocumentsUploaded(enlistmentDetails);
-            if (submitted) {
+            boolean allDocumentsUploaded = areAllEnlistmentDocumentsUploaded(enlistmentDetails);
+            if (allDocumentsUploaded) {
+                enlistmentDetails.setApplicationStatus("DOCUMENTS_UPLOADED");
                 enlistmentDetails.setIsSubmitted(Boolean.TRUE);
-                enlistmentDetails.setApplicationStatus("SUBMITTED");
             }
             enlistmentDetailsRepository.save(enlistmentDetails);
             enlistmentDocumentRepository.save(enlistmentDocument);
 
-            Map<String, Object> response = new LinkedHashMap<>();
-            response.put("applicationNo", enlistmentDetails.getApplicationNo());
-            response.put("documentType", documentType);
-            response.put("documentUuid", uploadedUuid);
-            response.put("isSubmitted", submitted);
-
-            return ApiResponse.created(
-                    submitted ? "Document uploaded and form submitted successfully" : "Document uploaded successfully",
-                    response
-            );
+            return ApiResponse.created(allDocumentsUploaded ? "All documents uploaded successfully"
+                    : "Document uploaded successfully");
         } catch (IllegalArgumentException ex) {
             return ApiResponse.badRequest(ex.getMessage());
         } catch (RuntimeException ex) {
