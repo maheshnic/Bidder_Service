@@ -13,6 +13,9 @@ import lombok.Setter;
 @AllArgsConstructor
 public class EnlistmentDocumentUploadDTO {
 
+    @NotNull(message = "Application id is required")
+    private Long applicationId;
+
     @NotBlank(message = "Application number is required")
     private String applicationNo;
 

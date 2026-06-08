@@ -20,10 +20,12 @@ public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDet
             where e.userId = :user
               and e.userUuid = :userUuid
               and e.applicationNo = :applicationNo
+              and e.id = :applicationId
               and (e.isSubmitted = false or e.isSubmitted is null)
             """)
     Optional<EnlistmentDetails> findDraftByUserAndApplicationNo(@Param("user") Users user,
                                                                 @Param("userUuid") String userUuid,
+                                                                @Param("applicationId") Long applicationId,
                                                                 @Param("applicationNo") String applicationNo);
 
     List<EnlistmentDetails> findByUserId_IdAndUserUuid(Long userId, String userUuid);

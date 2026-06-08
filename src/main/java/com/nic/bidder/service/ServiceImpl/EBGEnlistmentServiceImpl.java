@@ -146,6 +146,7 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
+        response.put("applicationId", enlistmentDetails.getId());
         response.put("applicationNo", enlistmentDetails.getApplicationNo());
 
         return ApiResponse.created("Enlistment details saved in Draft successfully", response);
@@ -212,7 +213,7 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
 
         Users user = authService.getUserDetails(userId, uuid);
         EnlistmentDetails enlistmentDetails = enlistmentDetailsRepository
-                .findDraftByUserAndApplicationNo(user, uuid, dto.getApplicationNo())
+                .findDraftByUserAndApplicationNo(user, uuid, dto.getApplicationId(), dto.getApplicationNo())
                 .orElse(null);
         if (enlistmentDetails == null) {
             return ApiResponse.badRequest("Draft enlistment application not found.");
