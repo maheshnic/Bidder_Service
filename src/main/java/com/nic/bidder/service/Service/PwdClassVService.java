@@ -1,4 +1,5 @@
 package com.nic.bidder.service.Service;
+
 import com.nic.bidder.service.DTO.CoreDetails.PwdBackgroundDeclarationDTO;
 import com.nic.bidder.service.DTO.CoreDetails.BankerCertificateDTO;
 import com.nic.bidder.service.DTO.CoreDetails.BankerDetailsDTO;
@@ -10,35 +11,33 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 
 public interface PwdClassVService {
-    PartnerDirectorDTO savePartnerDirector(PartnerDirectorDTO dto);
-    List<PartnerDirectorDTO> getPartnerDirecors(
-        Long applicationId
-    );
-    PwdBackgroundDeclarationDTO saveBackgroundDeclaration(
-            PwdBackgroundDeclarationDTO dto
-    );
-    PwdBackgroundDeclarationDTO getBackgroundDeclaration(
-            Long applicationId
-    );
-    
+        ResponseEntity<ApiResponse<Object>> savePartnerDirector(Long userId, String uuid, String dataJson);
 
-        ResponseEntity<ApiResponse<Object>>
-        saveBankerCertificate(
-                BankerCertificateDTO dto,
-                String token);
+        List<PartnerDirectorDTO> getPartnerDirecors(
+                        Long applicationId);
 
-        ResponseEntity<ApiResponse<Object>>
-        getBankerCertificate(
-                Long applicationId,
-                String token);
+        ResponseEntity<ApiResponse<Object>> saveBackgroundDeclaration(
+                        Long userId,
+                        String uuid,
+                        String dataJson);
 
-        ResponseEntity<ApiResponse<Object>>
-        saveBankerDetails(
-                BankerDetailsDTO dto,
-                String token);
+        PwdBackgroundDeclarationDTO getBackgroundDeclaration(
+                        Long applicationId);
 
-        ResponseEntity<ApiResponse<Object>>
-        getBankerDetails(
-                Long applicationId,
-                String token);
+        ResponseEntity<ApiResponse<Object>> saveBankerCertificate(
+                        Long userId,
+                        String uuid,
+                        String token);
+
+        ResponseEntity<ApiResponse<Object>> getBankerCertificate(
+                        Long applicationId,
+                        String token);
+
+        ResponseEntity<ApiResponse<Object>> saveBankerDetails(
+                        BankerDetailsDTO dto,
+                        String token);
+
+        ResponseEntity<ApiResponse<Object>> getBankerDetails(
+                        Long applicationId,
+                        String token);
 }

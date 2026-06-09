@@ -51,16 +51,18 @@ public class MasterController {
     private final PwdClassVService pwdClassVService;
     private final PwdGeneralDeclarationsService pwdGeneralDeclarationsService;
 
-    /// Don't User RequestBody user only RequestPart
+    /// Don't Use RequestBody use only RequestPart
 
     @PostMapping("/annexure-iii")
-    @Operation(tags= "Annexure III Completed Works APIs", requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIRequest.class))))
-    public ResponseEntity<ApiResponse<Object>> saveAnnexureIII(@RequestHeader("Authorization") String authorizationHeader,
-                                                               @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-                                                               @RequestPart("data") String dataJson) {
+    @Operation(tags = "Annexure III Completed Works APIs", requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIIIRequest.class))))
+    public ResponseEntity<ApiResponse<Object>> saveAnnexureIII(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+            @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return annexureIIIService.save(userId, uuid, dataJson);
@@ -75,7 +77,8 @@ public class MasterController {
             @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return annexureIIIWorkNotCompletedService.save(userId, uuid, dataJson);
@@ -92,7 +95,8 @@ public class MasterController {
             @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return annexureIVClientCertificateService.save(userId, uuid, dataJson);
@@ -108,7 +112,8 @@ public class MasterController {
             @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return annexureIVClientCertificateService.getByUserId(userId, uuid);
@@ -116,8 +121,6 @@ public class MasterController {
 
     // Saves the decision section after validating authorization and encrypted
     // request headers.
-
-
 
     @Tag(name = "Decision Section APIs")
     @PostMapping("/decision-section/save")
@@ -150,7 +153,8 @@ public class MasterController {
             @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return machineryToolsPlantService.save(userId, uuid, dataJson);
@@ -166,7 +170,8 @@ public class MasterController {
             @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return machineryToolsPlantService.getByUserId(userId, uuid);
@@ -179,12 +184,15 @@ public class MasterController {
     public ResponseEntity<ApiResponse<Object>> savePartnerDirector(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @RequestBody PartnerDirectorDTO dto) {
-        ResponseEntity<ApiResponse<Object>> tokenError = validateToken(authorizationHeader, encryptedFlag);
-        if (tokenError != null) {
-            return tokenError;
-        }
-        return ApiResponse.created("Partner director saved", pwdClassVService.savePartnerDirector(dto));
+            @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null)
+            return ApiResponse.badRequest("Authorization Token Not Found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+
+        return pwdClassVService.savePartnerDirector(userId, uuid, dataJson);
     }
 
     // Saves PWD Class IV background declaration after validating authorization and
@@ -194,12 +202,16 @@ public class MasterController {
     public ResponseEntity<ApiResponse<Object>> saveBackgroundDeclaration(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @RequestBody PwdBackgroundDeclarationDTO dto) {
-        ResponseEntity<ApiResponse<Object>> tokenError = validateToken(authorizationHeader, encryptedFlag);
-        if (tokenError != null) {
-            return tokenError;
-        }
-        return ApiResponse.created("Background declaration saved", pwdClassVService.saveBackgroundDeclaration(dto));
+            @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null)
+            return ApiResponse.badRequest("Authorization TOken Not Found");
+
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+
+        return pwdClassVService.saveBackgroundDeclaration(userId, uuid, dataJson);
     }
 
     // Saves PWD Class IV banker certificate details using the authorization token.
@@ -208,10 +220,16 @@ public class MasterController {
     public ResponseEntity<ApiResponse<Object>> saveBankerCertificate(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader("X-Encrypted") String encryptedFlag,
-            @RequestBody BankerCertificateDTO dto) {
-        authService.requireEncrypted(encryptedFlag);
+            @RequestPart("data") String dataJson) {
+        
+                authService.requireEncrypted(encryptedFlag);
+
         String token = authService.extractToken(authorizationHeader);
-        return pwdClassVService.saveBankerCertificate(dto, token);
+        if (token == null) return ApiResponse.badRequest("Authorization Token is kissing");
+        
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return pwdClassVService.saveBankerCertificate(userId, uuid, dataJson);
     }
 
     // Saves PWD general declaration details for the authenticated user using
@@ -225,7 +243,8 @@ public class MasterController {
             @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return pwdGeneralDeclarationsService.save(userId, uuid, dataJson);
@@ -235,12 +254,14 @@ public class MasterController {
     @Tag(name = "PWD General Declarations Details APIs")
     @PostMapping("/pwd-general-declarations/details")
     @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = PwdGeneralDeclarationsRequest.class))))
-    public ResponseEntity<ApiResponse<Object>> getPwdGeneralDeclarationsDetails(@RequestHeader("Authorization") String authorizationHeader,
-                                                                                @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-                                                                                @RequestPart("data") String dataJson) {
+    public ResponseEntity<ApiResponse<Object>> getPwdGeneralDeclarationsDetails(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+            @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
-        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return pwdGeneralDeclarationsService.getByUserId(userId, uuid, dataJson);

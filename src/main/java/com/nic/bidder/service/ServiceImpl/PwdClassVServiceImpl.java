@@ -1,24 +1,35 @@
 package com.nic.bidder.service.ServiceImpl;
 
-
 import com.nic.bidder.service.DTO.CoreDetails.*;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.PwdClassVService;
+
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
+@RequiredArgsConstructor
 public class PwdClassVServiceImpl
         implements PwdClassVService {
 
-    @Override
-    public PartnerDirectorDTO savePartnerDirector(
-            PartnerDirectorDTO dto) {
+    private final ObjectMapper objectMapper;
 
-        return dto;
+    @Override
+    public ResponseEntity<ApiResponse<Object>> savePartnerDirector(Long userId, String uuid, String dataJson) {
+
+        // return dto;
+        PartnerDirectorDTO dto;
+        try {
+            dto = objectMapper.readValue(dataJson, PartnerDirectorDTO.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
+        return ApiResponse.created("Partner director saved successfully", dto);
     }
 
     @Override
@@ -28,11 +39,28 @@ public class PwdClassVServiceImpl
         return new ArrayList<>();
     }
 
-    @Override
-    public PwdBackgroundDeclarationDTO saveBackgroundDeclaration(
-            PwdBackgroundDeclarationDTO dto) {
+    // @Override
+    // public PwdBackgroundDeclarationDTO saveBackgroundDeclaration(
+    // PwdBackgroundDeclarationDTO dto) {
 
-        return dto;
+    // return dto;
+    // }
+
+    @Override
+    public ResponseEntity<ApiResponse<Object>> saveBackgroundDeclaration(
+            Long userId,
+            String uuid,
+            String dataJson) {
+
+        PwdBackgroundDeclarationDTO dto;
+        try {
+            dto = objectMapper.readValue(dataJson, PwdBackgroundDeclarationDTO.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
+
+        return ApiResponse.created("Backgrond Declaration Saved Successfulltt", dto);
+
     }
 
     @Override
@@ -44,12 +72,18 @@ public class PwdClassVServiceImpl
 
     @Override
     public ResponseEntity<ApiResponse<Object>> saveBankerCertificate(
-            BankerCertificateDTO dto,
-            String token) {
+            Long userId,
+            String uuid,
+            String dataJson) {
+                BankerCertificateDTO dto;
+            try{
+                dto = objectMapper.readValue(dataJson, BankerCertificateDTO.class);
+            }
+            catch (Exception ex){
+                return ApiResponse.badRequest("Invalid JSON DFATA", null);
+            }
 
-        return ApiResponse.success(
-                "Banker certificate saved successfully",
-                dto);
+            return ApiResponse.created("Banker Certificate Saved Successfully", dto);
     }
 
     @Override
