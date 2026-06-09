@@ -341,8 +341,6 @@ public class AuthServiceImpl implements AuthService {
             return ApiResponse.unauthorized("Invalid username or password");
         }
 
-        Optional<Bidder> bidder = bidderRepository.findByUserId(user);
-
         String fullName = ((user.getFirstName() == null ? "" : user.getFirstName().trim()) + " " +
                 (user.getLastName() == null ? "" : user.getLastName().trim())).trim();
         if (fullName.isBlank()) {
