@@ -1,9 +1,6 @@
 package com.nic.bidder.service.Controller;
 
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIRequest;
-import com.nic.bidder.service.DTO.CoreDetails.DecisionSectionRequest;
-import com.nic.bidder.service.DTO.CoreDetails.IndicateActionRequest;
-import com.nic.bidder.service.DTO.CoreDetails.IndicateActionResponse;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsRequest;
 import com.nic.bidder.service.DTO.Payload.AnnexureIIIWorkNotCompletedRequest;
 import com.nic.bidder.service.DTO.Payload.AnnexureIVClientCertificateRequest;
@@ -24,7 +21,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

@@ -1,7 +1,6 @@
 package com.nic.bidder.service.Service;
 
 import com.nic.bidder.service.DTO.CoreDetails.PwdBackgroundDeclarationDTO;
-import com.nic.bidder.service.DTO.CoreDetails.BankerCertificateDTO;
 import com.nic.bidder.service.DTO.CoreDetails.BankerDetailsDTO;
 import com.nic.bidder.service.DTO.CoreDetails.PartnerDirectorDTO;
 import com.nic.bidder.service.Response.ApiResponse;

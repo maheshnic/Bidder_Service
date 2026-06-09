@@ -1,8 +1,6 @@
 package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
-import com.nic.bidder.service.Entity.Users;
-
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.*;
 import lombok.*;

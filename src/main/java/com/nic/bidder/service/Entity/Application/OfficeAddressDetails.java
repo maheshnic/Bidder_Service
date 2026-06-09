@@ -2,7 +2,6 @@ package com.nic.bidder.service.Entity.Application;
 
 import com.nic.bidder.service.Entity.BaseEntity;
 import com.nic.bidder.service.Entity.OfficeAddressFields;
-import com.nic.bidder.service.Entity.Users;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
