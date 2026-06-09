@@ -9,7 +9,7 @@ public interface MachineryToolsPlantService {
 
     ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson);
 
-    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid);
+    ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid, String dataJson);
 
     MachineryToolsPlant update(
             Long id,

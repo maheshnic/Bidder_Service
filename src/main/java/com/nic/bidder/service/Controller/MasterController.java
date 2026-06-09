@@ -92,6 +92,7 @@ public class MasterController {
         String token = authService.extractToken(authorizationHeader);
         if (token == null)
             return ApiResponse.badRequest("Authorization token not found");
+
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return annexureIVClientCertificateService.save(userId, uuid, dataJson);
@@ -102,14 +103,17 @@ public class MasterController {
     @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIVClientCertificateRequest.class))))
     public ResponseEntity<ApiResponse<Object>> getAnnexureIVClientCertificateDetails(
             @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+            @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
         if (token == null)
             return ApiResponse.badRequest("Authorization token not found");
+
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
-        return annexureIVClientCertificateService.getByUserId(userId, uuid);
+
+        return annexureIVClientCertificateService.getByUserId(userId, uuid, dataJson);
     }
 
     @Tag(name = "Decision Section APIs")
@@ -117,19 +121,37 @@ public class MasterController {
     public ResponseEntity<ApiResponse<Object>> saveDecisionSection(
             @RequestHeader("Authorization") String authorizationHeader,
             @RequestHeader("X-Encrypted") String encryptedFlag,
-            @Valid @RequestBody DecisionSectionRequest request) {
-        ResponseEntity<ApiResponse<Object>> tokenError = validateToken(authorizationHeader, encryptedFlag);
-        if (tokenError != null) {
-            return tokenError;
+            @RequestPart("data") String dataJson) {
+        // ResponseEntity<ApiResponse<Object>> tokenError = validateToken(authorizationHeader, encryptedFlag);
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+
+        if (token == null) {
+            return ApiResponse.badRequest("Authorization token not found");
         }
-        return decisionSectionService.saveDecisionSection(request);
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+
+        return decisionSectionService.saveDecisionSection(userId, uuid, dataJson);
     }
 
-    @Tag(name = "Indicate Action APIs")
-    @PostMapping("/indicate-action/save")
-    public ResponseEntity<IndicateActionResponse> saveIndicateAction(@RequestBody IndicateActionRequest request) {
-        return ResponseEntity.ok(indicateActionService.saveIndicateAction(request));
-    }
+@Tag(name = "Indicate Action APIs")
+@PostMapping("/indicate-action/save")
+public ResponseEntity<ApiResponse<Object>> saveIndicateAction(
+        @RequestHeader("Authorization") String authorizationHeader,
+        @RequestHeader("X-Encrypted") String encryptedFlag,
+        @RequestPart("data") String dataJson) {
+
+    authService.requireEncrypted(encryptedFlag);
+
+    String token = authService.extractToken(authorizationHeader);
+    if (token == null) return ApiResponse.badRequest("Authorization token not found");
+
+    Long userId = jwtUtil.extractUserId(token);
+    String uuid = jwtUtil.extractUUID(token);
+
+    return indicateActionService.saveIndicateAction(userId, uuid, dataJson);
+}
 
     @Tag(name = "Machinery Tools Plant APIs")
     @PostMapping("/machinery-tools-plant")
@@ -147,20 +169,20 @@ public class MasterController {
         return machineryToolsPlantService.save(userId, uuid, dataJson);
     }
 
-    @Tag(name = "Machinery Tools Plant Details APIs")
-    @PostMapping("/machinery-tools-plant/details")
-    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = MachineryToolsPlantRequest.class))))
-    public ResponseEntity<ApiResponse<Object>> getMachineryToolsPlantDetails(
-            @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
-        authService.requireEncrypted(encryptedFlag);
-        String token = authService.extractToken(authorizationHeader);
-        if (token == null)
-            return ApiResponse.badRequest("Authorization token not found");
-        Long userId = jwtUtil.extractUserId(token);
-        String uuid = jwtUtil.extractUUID(token);
-        return machineryToolsPlantService.getByUserId(userId, uuid);
-    }
+@Tag(name = "Machinery Tools Plant Details APIs")
+@PostMapping("/machinery-tools-plant/details")
+public ResponseEntity<ApiResponse<Object>> getMachineryToolsPlantDetails(
+        @RequestHeader("Authorization") String authorizationHeader,
+        @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+        @RequestPart("data") String dataJson) {
+    authService.requireEncrypted(encryptedFlag);
+    String token = authService.extractToken(authorizationHeader);
+    if (token == null)
+        return ApiResponse.badRequest("Authorization token not found");
+    Long userId = jwtUtil.extractUserId(token);
+    String uuid = jwtUtil.extractUUID(token);
+    return machineryToolsPlantService.getByUserId(userId, uuid, dataJson);
+}
 
     @Tag(name = "PWD Class IV Partner Director APIs")
     @PostMapping("/pwd-class-iv/partner-director")
@@ -245,12 +267,12 @@ public class MasterController {
         return pwdGeneralDeclarationsService.getByUserId(userId, uuid, dataJson);
     }
 
-    private ResponseEntity<ApiResponse<Object>> validateToken(String authorizationHeader, String encryptedFlag) {
-        authService.requireEncrypted(encryptedFlag);
-        String token = authService.extractToken(authorizationHeader);
-        if (token == null) {
-            return ApiResponse.badRequest("Authorization token not found");
-        }
-        return null;
-    }
+    // private ResponseEntity<ApiResponse<Object>> validateToken(String authorizationHeader, String encryptedFlag) {
+    //     authService.requireEncrypted(encryptedFlag);
+    //     String token = authService.extractToken(authorizationHeader);
+    //     if (token == null) {
+    //         return ApiResponse.badRequest("Authorization token not found");
+    //     }
+    //     return null;
+    // }
 }

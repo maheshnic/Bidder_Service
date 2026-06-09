@@ -5,32 +5,43 @@ import com.nic.bidder.service.DTO.CoreDetails.FooterNoteRequest;
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
 import com.nic.bidder.service.Entity.Application.DecisionFooterNote;
 import com.nic.bidder.service.Entity.Application.DecisionSection;
+import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Repository.Application.DecisionFooterNoteRepository;
 import com.nic.bidder.service.Repository.Application.DecisionSectionRepository;
 import com.nic.bidder.service.Response.ApiResponse;
+import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.DecisionSectionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
 public class DecisionSectionServiceImpl implements DecisionSectionService {
+    private final AuthService authService;
+    private final ObjectMapper objectMapper;
 
     private final DecisionSectionRepository decisionSectionRepository;
     private final DecisionFooterNoteRepository decisionFooterNoteRepository;
     private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> saveDecisionSection(DecisionSectionRequest request) {
+    public ResponseEntity<ApiResponse<Object>> saveDecisionSection(
+            Long userId,
+            String uuid,
+            String dataJson) {
 
-        ApplicationCoreDetails application = applicationCoreDetailsRepository
-                .findAll()
-                .stream()
-                .filter(app -> request.getApplicationId().equals(app.getApplicationUuid()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Application not found"));
+        DecisionSectionRequest request;
+        try {
+            request = objectMapper.readValue(dataJson, DecisionSectionRequest.class);
+        } catch (Exception ex) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
+
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
         DecisionSection decisionSection = DecisionSection.builder()
                 .applicationId(application)
@@ -63,5 +74,13 @@ public class DecisionSectionServiceImpl implements DecisionSectionService {
         }
 
         return ApiResponse.created("Decision section saved successfully", decisionSection);
+    }
+
+    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
+        Users user = authService.getUserDetails(userId, uuid);
+        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Application core details not found"));
     }
 }

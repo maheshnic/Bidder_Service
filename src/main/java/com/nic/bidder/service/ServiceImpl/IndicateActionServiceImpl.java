@@ -4,11 +4,18 @@ import com.nic.bidder.service.DTO.CoreDetails.IndicateActionRequest;
 import com.nic.bidder.service.DTO.CoreDetails.IndicateActionResponse;
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
 import com.nic.bidder.service.Entity.Application.IndicateAction;
+import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Repository.Application.IndicateActionRepository;
+import com.nic.bidder.service.Response.ApiResponse;
+import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.IndicateActionService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -17,17 +24,23 @@ public class IndicateActionServiceImpl
 
         private final IndicateActionRepository indicateActionRepository;
         private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
+        private final AuthService authService;
+        private final ObjectMapper objectMapper;
 
         @Override
-        public IndicateActionResponse saveIndicateAction(
-                        IndicateActionRequest request) {
+        public ResponseEntity<ApiResponse<Object>> saveIndicateAction(
+                        Long userId,
+                        String uuid,
+                        String dataJson) {
 
-                ApplicationCoreDetails application = applicationCoreDetailsRepository
-                                .findAll()
-                                .stream()
-                                .filter(app -> request.getApplicationId().equals(app.getApplicationUuid()))
-                                .findFirst()
-                                .orElseThrow(() -> new RuntimeException("Application not found"));
+                IndicateActionRequest request;
+                try {
+                        request = objectMapper.readValue(dataJson, IndicateActionRequest.class);
+                } catch (Exception ex) {
+                        return ApiResponse.badRequest("Invalid JSON data", null);
+                }
+
+                ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
                 IndicateAction entity = IndicateAction.builder()
                                 .applicationId(application)
@@ -36,17 +49,25 @@ public class IndicateActionServiceImpl
                                 .action(request.getAction())
                                 .recommendation(request.getRecommendation())
                                 .remarks(request.getRemarks())
-                                .inspectionReportDocument(
-                                                request.getInspectionReportDocument())
+                                .inspectionReportDocument(request.getInspectionReportDocument())
                                 .build();
 
                 entity = indicateActionRepository.save(entity);
 
-                return IndicateActionResponse.builder()
-                                // .indicateActionId(entity.getIndicateActionId())
+                IndicateActionResponse response = IndicateActionResponse.builder()
                                 .applicationUuid(entity.getApplicationUuid())
                                 .applicationNo(entity.getApplicationNo())
                                 .message("Indicate Action saved successfully")
                                 .build();
+
+                return ApiResponse.created("Indicate Action saved successfully", response);
+        }
+
+        private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
+                Users user = authService.getUserDetails(userId, uuid);
+                return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+                                .stream()
+                                .findFirst()
+                                .orElseThrow(() -> new RuntimeException("Application core details not found"));
         }
 }

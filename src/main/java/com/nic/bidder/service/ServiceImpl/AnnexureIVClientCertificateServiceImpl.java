@@ -61,7 +61,7 @@ public class AnnexureIVClientCertificateServiceImpl
     }
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid) {
+    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid, String dataJson) {
         ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
 
         return ApiResponse.success(repository.findByApplicationId_Id(application.getId()));

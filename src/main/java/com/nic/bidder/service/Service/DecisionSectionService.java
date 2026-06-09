@@ -6,5 +6,9 @@ import org.springframework.http.ResponseEntity;
 
 public interface DecisionSectionService {
 
-    ResponseEntity<ApiResponse<Object>> saveDecisionSection(DecisionSectionRequest request);
+    ResponseEntity<ApiResponse<Object>> saveDecisionSection( 
+        Long userId,
+        String uuid,
+        String dataJson
+    );
 }

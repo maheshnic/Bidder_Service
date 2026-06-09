@@ -1,10 +1,10 @@
 package com.nic.bidder.service.Service;
 
-import com.nic.bidder.service.DTO.CoreDetails.IndicateActionRequest;
-import com.nic.bidder.service.DTO.CoreDetails.IndicateActionResponse;
+import com.nic.bidder.service.Response.ApiResponse;
+import org.springframework.http.ResponseEntity;
 
 public interface IndicateActionService {
 
-    IndicateActionResponse saveIndicateAction(
-            IndicateActionRequest request);
+    ResponseEntity<ApiResponse<Object>> saveIndicateAction(
+            Long userId, String uuid, String dataJson);
 }
