@@ -1,12 +1,9 @@
 package com.nic.bidder.service.Controller;
 
 import com.nic.bidder.service.DTO.CoreDetails.AnnexureIIIRequest;
-import com.nic.bidder.service.DTO.CoreDetails.BankerCertificateDTO;
 import com.nic.bidder.service.DTO.CoreDetails.DecisionSectionRequest;
 import com.nic.bidder.service.DTO.CoreDetails.IndicateActionRequest;
 import com.nic.bidder.service.DTO.CoreDetails.IndicateActionResponse;
-import com.nic.bidder.service.DTO.CoreDetails.PartnerDirectorDTO;
-import com.nic.bidder.service.DTO.CoreDetails.PwdBackgroundDeclarationDTO;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsRequest;
 import com.nic.bidder.service.DTO.Payload.AnnexureIIIWorkNotCompletedRequest;
 import com.nic.bidder.service.DTO.Payload.AnnexureIVClientCertificateRequest;
@@ -105,8 +102,7 @@ public class MasterController {
     @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = AnnexureIVClientCertificateRequest.class))))
     public ResponseEntity<ApiResponse<Object>> getAnnexureIVClientCertificateDetails(
             @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @RequestPart("data") String dataJson) {
+            @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
         if (token == null)
@@ -156,8 +152,7 @@ public class MasterController {
     @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = MachineryToolsPlantRequest.class))))
     public ResponseEntity<ApiResponse<Object>> getMachineryToolsPlantDetails(
             @RequestHeader("Authorization") String authorizationHeader,
-            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-            @RequestPart("data") String dataJson) {
+            @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
         if (token == null)

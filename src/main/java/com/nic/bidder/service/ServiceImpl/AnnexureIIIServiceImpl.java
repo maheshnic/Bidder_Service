@@ -5,8 +5,8 @@ import com.nic.bidder.service.Entity.Application.AnnexureIII;
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
 import com.nic.bidder.service.Entity.Users;
 
-import com.nic.bidder.service.Repository.Appliction.AnnexureIIIRepository;
-import com.nic.bidder.service.Repository.Appliction.ApplicationCoreDetailsRepository;
+import com.nic.bidder.service.Repository.Application.AnnexureIIIRepository;
+import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.AnnexureIIIService;

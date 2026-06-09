@@ -24,7 +24,7 @@ import com.nic.bidder.service.Repository.Enlistment.BankDetailsRepository;
 import com.nic.bidder.service.Repository.Enlistment.EnlistmentDetailsRepository;
 import com.nic.bidder.service.Repository.Enlistment.EnlistmentDocumentRepository;
 import com.nic.bidder.service.Repository.Enlistment.EnlistmentOfficeAddressRepository;
-import com.nic.bidder.service.Repository.Appliction.ApplicationCoreDetailsRepository;
+import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Response.Response;
 import com.nic.bidder.service.Service.AuthService;

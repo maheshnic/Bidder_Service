@@ -1,4 +1,4 @@
-package com.nic.bidder.service.Repository.Appliction;
+package com.nic.bidder.service.Repository.Application;
 
 import com.nic.bidder.service.Entity.Application.AnnexureIVClientCertificate;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -14,13 +14,13 @@ import com.nic.bidder.service.Entity.Application.PowerOfAttorneyDetails;
 import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Exception.BadRequestException;
 
-import com.nic.bidder.service.Repository.Appliction.OfficeAddressDetailsRepository;
-import com.nic.bidder.service.Repository.Appliction.PowerOfAttorneyDetailsRepository;
+import com.nic.bidder.service.Repository.Application.OfficeAddressDetailsRepository;
+import com.nic.bidder.service.Repository.Application.PowerOfAttorneyDetailsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.CommonUtilityService;
 import com.nic.bidder.service.Service.CommonOfficeAddressService;
-import com.nic.bidder.service.Repository.Appliction.ApplicationCoreDetailsRepository;
+import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Service.EBGRegistrationService;
 import com.nic.bidder.service.Service.FinClientService;
 import com.nic.bidder.service.Util.ValidationUtil;

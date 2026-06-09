@@ -1,14 +1,13 @@
 package com.nic.bidder.service.ServiceImpl;
 
-import com.nic.bidder.service.DTO.CoreDetails.ApplicationCoreDetailsDTO;
 import com.nic.bidder.service.DTO.CoreDetails.ClassWiseDetailsDTO;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsRequest;
 import com.nic.bidder.service.DTO.CoreDetails.PwdGeneralDeclarationsResponse;
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
 import com.nic.bidder.service.Entity.Application.PwdGeneralDeclarations;
 import com.nic.bidder.service.Entity.Users;
-import com.nic.bidder.service.Repository.Appliction.ApplicationCoreDetailsRepository;
-import com.nic.bidder.service.Repository.Appliction.PwdGeneralDeclarationsRepository;
+import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
+import com.nic.bidder.service.Repository.Application.PwdGeneralDeclarationsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.PwdGeneralDeclarationsService;

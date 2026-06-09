@@ -1,4 +1,4 @@
-package com.nic.bidder.service.Repository.Appliction;
+package com.nic.bidder.service.Repository.Application;
 
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
 import com.nic.bidder.service.Entity.Users;
