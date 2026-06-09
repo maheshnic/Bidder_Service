@@ -81,14 +81,32 @@ public class EnlistmentDetails extends BaseEntity {
     @Column(name = "is_submitted", nullable = false)
     private Boolean isSubmitted = Boolean.FALSE;
 
+    @Column(name = "submitted_on")
+    private LocalDateTime submittedOn;
+
     @Column(name = "is_verified")
     private Long isVerified;
 
     @Column(name = "verified_on")
     private LocalDateTime verifiedOn;
 
+    @Column(name = "send_to_approver", nullable = false)
+    private Boolean SendForVerification = Boolean.FALSE;
+
     @Column(name = "application_status", length = 50)
     private String applicationStatus = "PENDING";
+
+    @Column(name = "department_sync_status", length = 20)
+    private String departmentSyncStatus = "PENDING";
+
+    @Column(name = "department_sync_attempts", nullable = false)
+    private Long departmentSyncAttempts = 0L;
+
+    @Column(name = "department_sync_last_error", length = 500)
+    private String departmentSyncLastError;
+
+    @Column(name = "department_synced_on")
+    private LocalDateTime departmentSyncedOn;
 
     @Column(name = "pan_card_doc", nullable = false)
     private Boolean panCard = Boolean.FALSE;

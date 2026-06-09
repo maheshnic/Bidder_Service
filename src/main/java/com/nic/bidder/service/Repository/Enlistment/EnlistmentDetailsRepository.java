@@ -7,13 +7,14 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDetails, Long> {
+
     boolean existsByPanNumberIgnoreCase(String panNumber);
-    boolean existsByMobileNumber(String mobileNumber);
 
     @Query("""
             select e from EnlistmentDetails e
@@ -29,4 +30,14 @@ public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDet
                                                                 @Param("applicationNo") String applicationNo);
 
     List<EnlistmentDetails> findByUserId_IdAndUserUuid(Long userId, String userUuid);
+
+    @Query("""
+            select e from EnlistmentDetails e
+            join fetch e.userId
+            where e.isSubmitted = true
+              and (e.SendForVerification = false or e.SendForVerification is null)
+              and (e.departmentSyncStatus is null or e.departmentSyncStatus in :statuses)
+            order by e.updatedAt asc
+            """)
+    List<EnlistmentDetails> findDepartmentSyncCandidates(@Param("statuses") Collection<String> statuses);
 }

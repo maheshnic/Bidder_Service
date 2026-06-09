@@ -23,14 +23,11 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@Tag(name = "Master APIs")
+@RequestMapping("/ebg/registration")
 public class MasterController {
 
     private final JwtUtil jwtUtil;
@@ -131,23 +128,23 @@ public class MasterController {
         return decisionSectionService.saveDecisionSection(userId, uuid, dataJson);
     }
 
-@Tag(name = "Indicate Action APIs")
-@PostMapping("/indicate-action/save")
-public ResponseEntity<ApiResponse<Object>> saveIndicateAction(
-        @RequestHeader("Authorization") String authorizationHeader,
-        @RequestHeader("X-Encrypted") String encryptedFlag,
-        @RequestPart("data") String dataJson) {
+    @Tag(name = "Indicate Action APIs")
+    @PostMapping("/indicate-action/save")
+    public ResponseEntity<ApiResponse<Object>> saveIndicateAction(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @RequestHeader("X-Encrypted") String encryptedFlag,
+            @RequestPart("data") String dataJson) {
 
-    authService.requireEncrypted(encryptedFlag);
+        authService.requireEncrypted(encryptedFlag);
 
-    String token = authService.extractToken(authorizationHeader);
-    if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
 
-    Long userId = jwtUtil.extractUserId(token);
-    String uuid = jwtUtil.extractUUID(token);
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
 
-    return indicateActionService.saveIndicateAction(userId, uuid, dataJson);
-}
+        return indicateActionService.saveIndicateAction(userId, uuid, dataJson);
+    }
 
     @Tag(name = "Machinery Tools Plant APIs")
     @PostMapping("/machinery-tools-plant")
@@ -165,20 +162,20 @@ public ResponseEntity<ApiResponse<Object>> saveIndicateAction(
         return machineryToolsPlantService.save(userId, uuid, dataJson);
     }
 
-@Tag(name = "Machinery Tools Plant Details APIs")
-@PostMapping("/machinery-tools-plant/details")
-public ResponseEntity<ApiResponse<Object>> getMachineryToolsPlantDetails(
-        @RequestHeader("Authorization") String authorizationHeader,
-        @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-        @RequestPart("data") String dataJson) {
-    authService.requireEncrypted(encryptedFlag);
-    String token = authService.extractToken(authorizationHeader);
-    if (token == null)
-        return ApiResponse.badRequest("Authorization token not found");
-    Long userId = jwtUtil.extractUserId(token);
-    String uuid = jwtUtil.extractUUID(token);
-    return machineryToolsPlantService.getByUserId(userId, uuid, dataJson);
-}
+    @Tag(name = "Machinery Tools Plant Details APIs")
+    @PostMapping("/machinery-tools-plant/details")
+    public ResponseEntity<ApiResponse<Object>> getMachineryToolsPlantDetails(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+            @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null)
+            return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return machineryToolsPlantService.getByUserId(userId, uuid, dataJson);
+    }
 
     @Tag(name = "PWD Class IV Partner Director APIs")
     @PostMapping("/pwd-class-iv/partner-director")
@@ -262,13 +259,4 @@ public ResponseEntity<ApiResponse<Object>> getMachineryToolsPlantDetails(
         String uuid = jwtUtil.extractUUID(token);
         return pwdGeneralDeclarationsService.getByUserId(userId, uuid, dataJson);
     }
-
-    // private ResponseEntity<ApiResponse<Object>> validateToken(String authorizationHeader, String encryptedFlag) {
-    //     authService.requireEncrypted(encryptedFlag);
-    //     String token = authService.extractToken(authorizationHeader);
-    //     if (token == null) {
-    //         return ApiResponse.badRequest("Authorization token not found");
-    //     }
-    //     return null;
-    // }
 }

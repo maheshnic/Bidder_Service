@@ -287,8 +287,8 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
             }
             boolean allDocumentsUploaded = areAllEnlistmentDocumentsUploaded(enlistmentDetails);
             if (allDocumentsUploaded) {
-                enlistmentDetails.setApplicationStatus("DOCUMENTS_UPLOADED");
                 enlistmentDetails.setIsSubmitted(Boolean.TRUE);
+                enlistmentDetails.setSubmittedOn(LocalDateTime.now());
             }
             enlistmentDetailsRepository.save(enlistmentDetails);
             enlistmentDocumentRepository.save(enlistmentDocument);
