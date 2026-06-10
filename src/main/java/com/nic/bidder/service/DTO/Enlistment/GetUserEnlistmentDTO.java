@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -33,6 +34,7 @@ public class GetUserEnlistmentDTO {
     private String emailAddress;
     private Boolean isOutsideTripura;
     private Boolean submitted;
+    private LocalDateTime submittedOn;
     private String applicationStatus;
     private Boolean panCard;
     private Boolean aadhaarCard;
@@ -40,4 +42,5 @@ public class GetUserEnlistmentDTO {
     private Boolean enlistmentDocument;
     private OfficeAddressExtendDTO officeAddress;
     private GetBankDetailsDTO bankDetails;
+    private GetEnlistmentDocumentDTO documents;
 }

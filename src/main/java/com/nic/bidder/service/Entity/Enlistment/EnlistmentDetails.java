@@ -87,8 +87,17 @@ public class EnlistmentDetails extends BaseEntity {
     @Column(name = "is_verified")
     private Long isVerified;
 
+    @Column(name = "verifier_id")
+    private Long verifierId;
+
+    @Column(name = "verifier_name")
+    private String verifierName;
+
     @Column(name = "verified_on")
     private LocalDateTime verifiedOn;
+
+    @Column(name = "remarks", columnDefinition = "TEXT")
+    private String remarks;
 
     @Column(name = "send_to_approver", nullable = false)
     private Boolean SendForVerification = Boolean.FALSE;
@@ -102,7 +111,7 @@ public class EnlistmentDetails extends BaseEntity {
     @Column(name = "department_sync_attempts", nullable = false)
     private Long departmentSyncAttempts = 0L;
 
-    @Column(name = "department_sync_last_error", length = 500)
+    @Column(name = "department_sync_last_error", columnDefinition = "TEXT")
     private String departmentSyncLastError;
 
     @Column(name = "department_synced_on")

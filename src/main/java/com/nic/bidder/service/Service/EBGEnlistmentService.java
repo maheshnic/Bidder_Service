@@ -1,5 +1,6 @@
 package com.nic.bidder.service.Service;
 
+import com.nic.bidder.service.DTO.Enlistment.EnlistmentStatusDTO;
 import com.nic.bidder.service.Response.ApiResponse;
 import org.springframework.http.ResponseEntity;
 
@@ -14,4 +15,6 @@ public interface EBGEnlistmentService {
     ResponseEntity<ApiResponse<Object>> confirmEbgMobile(Long userId, String uuid, String dataJson);
 
     ResponseEntity<ApiResponse<Object>> submitEnlistmentDocuments(Long userId, String uuid, String dataJson);
+
+    Object enlistmentStatusUpdate(EnlistmentStatusDTO dto);
 }

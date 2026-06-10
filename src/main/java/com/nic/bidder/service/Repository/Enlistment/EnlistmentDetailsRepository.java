@@ -40,4 +40,8 @@ public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDet
             order by e.updatedAt asc
             """)
     List<EnlistmentDetails> findDepartmentSyncCandidates(@Param("statuses") Collection<String> statuses);
+
+    Optional<EnlistmentDetails> findByApplicationNoAndApplicationUuid(String applicationNo, String applicationUuid);
+    Optional<EnlistmentDetails> findByApplicationNo(String applicationNo);
+    Optional<EnlistmentDetails> findByApplicationUuid(String applicationUuid);
 }

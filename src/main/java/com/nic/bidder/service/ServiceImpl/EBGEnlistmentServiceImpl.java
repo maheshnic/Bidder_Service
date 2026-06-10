@@ -5,13 +5,7 @@ import com.nic.bidder.service.Component.SmsGatewayClient;
 import com.nic.bidder.service.Component.SmsProperties;
 import com.nic.bidder.service.Config.Constants;
 import com.nic.bidder.service.DTO.CoreDetails.OfficeAddressDTO;
-import com.nic.bidder.service.DTO.Enlistment.BankDetailsDTO;
-import com.nic.bidder.service.DTO.Enlistment.EnlistmentDetailsDTO;
-import com.nic.bidder.service.DTO.Enlistment.EnlistmentDocumentType;
-import com.nic.bidder.service.DTO.Enlistment.EnlistmentDocumentUploadDTO;
-import com.nic.bidder.service.DTO.Enlistment.GetBankDetailsDTO;
-import com.nic.bidder.service.DTO.Enlistment.GetUserEnlistmentDTO;
-import com.nic.bidder.service.DTO.Enlistment.OfficeAddressExtendDTO;
+import com.nic.bidder.service.DTO.Enlistment.*;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
 import com.nic.bidder.service.Document.ImageDTO;
 import com.nic.bidder.service.Entity.Enlistment.BankDetails;
@@ -569,9 +563,11 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         dto.setBankPassbook(entity.getBankPassbook());
         dto.setEnlistmentDocument(entity.getEnlistmentDocument());
         dto.setSubmitted(entity.getIsSubmitted());
+        dto.setSubmittedOn(entity.getSubmittedOn());
         dto.setApplicationStatus(entity.getApplicationStatus());
         dto.setOfficeAddress(mapOfficeAddress(entity.getId()));
         dto.setBankDetails(mapBankDetails(entity.getId()));
+        dto.setDocuments(mapEnlistmentDocument(entity.getId()));
         return dto;
     }
 
@@ -634,6 +630,21 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         return dto;
     }
 
+    private GetEnlistmentDocumentDTO mapEnlistmentDocument(Long applicationId) {
+        Optional<EnlistmentDocument> enlistmentDocument = enlistmentDocumentRepository.findByApplicationId_Id(applicationId);
+        if (enlistmentDocument.isEmpty()) {
+            return null;
+        }
+
+        EnlistmentDocument entity = enlistmentDocument.get();
+        GetEnlistmentDocumentDTO dto = new GetEnlistmentDocumentDTO();
+        dto.setBankDocumentUuid(entity.getBankDocumentUuid());
+        dto.setAadhaarCardDocUuid(entity.getAadhaarCardDocUuid());
+        dto.setPanCardDocUuid(entity.getPanCardDocUuid());
+        dto.setEnlistmentDocumentUuid(entity.getEnlistmentDocumentUuid());
+        return dto;
+    }
+
     private String resolveStateName(Long stateLgd) {
         if (stateLgd == null) {
             return null;
@@ -661,4 +672,91 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         }
         return finClientService.getLocationTypeById(locationType).getLocationTypeName();
     }
+
+    @Override
+    @Transactional
+    public Object enlistmentStatusUpdate(EnlistmentStatusDTO dto) {
+        if (dto == null) {
+            return ApiResponse.badRequest("Request body is required");
+        }
+
+        String applicationNo = trimToNull(dto.getApplicationNo());
+        String applicationUuid = trimToNull(dto.getApplicationUUID());
+        String applicationStatus = trimToNull(dto.getApplicationStatus());
+
+        if (applicationStatus == null) {
+            return ApiResponse.badRequest("Application status is required");
+        }
+        if (dto.getApplicationId() == null && applicationNo == null && applicationUuid == null) {
+            return ApiResponse.badRequest("Application identifier is required");
+        }
+
+        EnlistmentDetails enlistmentDetails = resolveEnlistmentForStatusUpdate(dto, applicationNo, applicationUuid);
+
+        if (applicationNo != null && !applicationNo.equals(enlistmentDetails.getApplicationNo())) {
+            return ApiResponse.badRequest("Application number does not match the selected enlistment");
+        }
+        if (applicationUuid != null && !applicationUuid.equals(enlistmentDetails.getApplicationUuid())) {
+            return ApiResponse.badRequest("Application UUID does not match the selected enlistment");
+        }
+
+        enlistmentDetails.setApplicationStatus(applicationStatus);
+        if (dto.getIsVerified() != null) {
+            enlistmentDetails.setIsVerified(dto.getIsVerified());
+        }
+        if (dto.getVerifierId() != null) {
+            enlistmentDetails.setVerifierId(dto.getVerifierId());
+        }
+        if (dto.getVerifierName() != null) {
+            enlistmentDetails.setVerifierName(trimToNull(dto.getVerifierName()));
+        }
+        if (dto.getVerifiedDate() != null) {
+            enlistmentDetails.setVerifiedOn(dto.getVerifiedDate());
+        }
+        if (dto.getRemarks() != null) {
+            enlistmentDetails.setRemarks(trimToNull(dto.getRemarks()));
+        }
+        if (dto.getVendorId() != null) {
+            enlistmentDetails.setVendorCode(trimToNull(dto.getVendorId()));
+        }
+
+        enlistmentDetailsRepository.save(enlistmentDetails);
+
+        return ApiResponse.success("Enlistment status updated successfully");
+    }
+
+    private EnlistmentDetails resolveEnlistmentForStatusUpdate(EnlistmentStatusDTO dto, String applicationNo,
+                                                               String applicationUuid) {
+        if (dto.getApplicationId() != null) {
+            EnlistmentDetails enlistmentDetails = enlistmentDetailsRepository.findById(dto.getApplicationId())
+                    .orElseThrow(() -> new IllegalArgumentException("Enlistment application not found"));
+
+            if (applicationNo != null && !applicationNo.equals(enlistmentDetails.getApplicationNo())) {
+                throw new IllegalArgumentException("Application number does not match the selected enlistment");
+            }
+            if (applicationUuid != null && !applicationUuid.equals(enlistmentDetails.getApplicationUuid())) {
+                throw new IllegalArgumentException("Application UUID does not match the selected enlistment");
+            }
+
+            return enlistmentDetails;
+        }
+
+        if (applicationNo != null && applicationUuid != null) {
+            return enlistmentDetailsRepository.findByApplicationNoAndApplicationUuid(applicationNo, applicationUuid)
+                    .orElseThrow(() -> new IllegalArgumentException("Enlistment application not found"));
+        }
+
+        if (applicationNo != null) {
+            return enlistmentDetailsRepository.findByApplicationNo(applicationNo)
+                    .orElseThrow(() -> new IllegalArgumentException("Enlistment application not found"));
+        }
+
+        if (applicationUuid != null) {
+            return enlistmentDetailsRepository.findByApplicationUuid(applicationUuid)
+                    .orElseThrow(() -> new IllegalArgumentException("Enlistment application not found"));
+        }
+
+        throw new IllegalArgumentException("Enlistment application not found");
+    }
 }
+

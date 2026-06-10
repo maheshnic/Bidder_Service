@@ -2,14 +2,17 @@ package com.nic.bidder.service.Controller;
 
 import com.nic.bidder.service.Config.Captcha;
 import com.nic.bidder.service.DTO.*;
+import com.nic.bidder.service.DTO.Enlistment.EnlistmentStatusDTO;
 import com.nic.bidder.service.DTO.Payload.CaptchaPayload;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.CaptchaTokenService;
+import com.nic.bidder.service.Service.EBGEnlistmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +25,7 @@ public class PublicController {
     private final Captcha captcha;
     private final AuthService authService;
     private final CaptchaTokenService captchaTokenService;
+    private final EBGEnlistmentService ebgEnlistmentService;
 
     /// Captcha API----------------
 
@@ -114,6 +118,14 @@ public class PublicController {
                                                              @RequestHeader("X-Encrypted") String encryptedFlag) {
         authService.validateCaptchaStateless(userCaptcha, captchaTokenFromPart, encryptedFlag);
         return authService.resetPassword(dataJson);
+    }
+
+    /// Enlistment APIs----------------
+
+    @PostMapping("enlistment-status-update")
+    @Operation(tags = "Enlistment APIs", requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = EnlistmentStatusDTO.class))))
+    public Object enlistmentStatusUpdate(@org.springframework.web.bind.annotation.RequestBody @Valid EnlistmentStatusDTO dto) {
+        return ebgEnlistmentService.enlistmentStatusUpdate(dto);
     }
 
 }
