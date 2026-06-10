@@ -61,16 +61,18 @@ springdoc:
     version: openapi_3_0
 
 # Eureka Configuration for Discovery Client
-# eureka:
-#   instance:
-#     prefer-ip-address: true
-#     hostname: bidder-service
-#     instance-id: ${spring.application.name}:${server.port}
-#   client:
-#     register-with-eureka: true
-#     fetch-registry: true
-#     service-url:
-#       defaultZone: http://naming-server:8761/eureka
+eureka:
+  instance:
+    prefer-ip-address: true
+    hostname: bidder-service
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://naming-server:8761/eureka
+
+
 
 sms:
   url: ${SMS_URL:https://bgw.napix.gov.in/tr/nic-tripura/nictr-sms-gateway-wrapper}
@@ -84,16 +86,3 @@ sms:
   resend-cooldown-seconds: 60
   max-attempts: 5
   attempts-ttl-minutes: 10
-
-# Important URL
-master:
- gateway:
-   url: http://10.183.9.96:8010
-
-document:
-  gateway:
-    url: http://10.183.9.96:8040
-
-department:
-  gateway:
-    url: http://10.183.9.96:8030
