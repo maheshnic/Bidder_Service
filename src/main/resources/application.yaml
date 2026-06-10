@@ -89,3 +89,11 @@ sms:
 master:
  gateway:
    url: http://10.183.9.96:8010
+
+document:
+ gateway:
+   url: http://10.183.9.96:8040
+
+department:
+  gateway: 
+    url: http://10.183.9.96:8030
