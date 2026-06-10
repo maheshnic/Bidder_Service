@@ -629,6 +629,7 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         dto.setApplicationId(entity.getId());
         dto.setApplicationUuid(entity.getApplicationUuid());
         dto.setApplicationNo(entity.getApplicationNo());
+        dto.setVendorCode(entity.getVendorCode());
         dto.setClassOfContractor(entity.getClassOfContractor());
         dto.setClassOfContractorName(resolveClassOfContractorName(entity.getClassOfContractor()));
         dto.setEnlistmentNumber(entity.getEnlistmentNumber());
@@ -637,7 +638,6 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         dto.setDateOfBirth(entity.getDateOfBirth());
         dto.setFatherName(entity.getFatherName());
         dto.setPanNumber(entity.getPanNumber());
-        dto.setAadhaarNumber(entity.getAadhaarNumber());
         dto.setGstNumber(entity.getGstNumber());
         dto.setMobileNumber(entity.getMobileNumber());
         dto.setEmailAddress(entity.getEmailAddress());

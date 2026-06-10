@@ -20,6 +20,7 @@ public class GetUserEnlistmentDTO {
     private Long applicationId;
     private String applicationUuid;
     private String applicationNo;
+    private String vendorCode;
     private Long classOfContractor;
     private String classOfContractorName;
     private String enlistmentNumber;
@@ -28,7 +29,6 @@ public class GetUserEnlistmentDTO {
     private LocalDate dateOfBirth;
     private String fatherName;
     private String panNumber;
-    private String aadhaarNumber;
     private String gstNumber;
     private String mobileNumber;
     private String emailAddress;
