@@ -21,9 +21,6 @@ public class BankDetailsDTO {
     @NotBlank(message = "Account number is required")
     private String accountNumber;
 
-    @NotBlank(message = "Confirm account number is required")
-    private String confirmAccountNumber;
-
     @NotBlank(message = "IFSC code is required")
     private String ifscCode;
 

@@ -171,7 +171,6 @@ public class CacheScheduler {
         dto.setBankId(entity.getBankId());
         dto.setBankName(entity.getBankName());
         dto.setAccountNumber(entity.getBankAccountNumber());
-        dto.setConfirmAccountNumber(entity.getBankAccountNumber());
         dto.setIfscCode(entity.getIfscCode());
         dto.setBankBranchName(entity.getBankBranchName());
         dto.setAccountHolderName(entity.getAccountHolderName());
