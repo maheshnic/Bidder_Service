@@ -286,6 +286,12 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         return confirmEbgMobileOtp(user, mobile, otp);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getClassIIV(Long userId, String uuid) {
+        return null;
+    }
+
     private ResponseEntity<ApiResponse<Object>> sendEbgMobileOtp(Users user, String mobile) {
         String keySuffix = ebgMobileOtpKeySuffix(user, mobile);
         String lastSentKey = Constants.EBG_MOBILE_OTP_LAST_SENT + keySuffix;

@@ -13,6 +13,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class GetImageDTO {
 
+    @NotNull(message = "user id is required")
     private Long userId;
 
     @NotNull(message = "application id is required")
@@ -20,4 +21,7 @@ public class GetImageDTO {
 
     @NotBlank(message = "application uuid is required")
     private String applicationUUID;
+
+    @NotBlank(message = "image uuid is required")
+    private String imageUUID;
 }

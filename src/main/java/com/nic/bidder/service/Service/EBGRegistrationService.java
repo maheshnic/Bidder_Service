@@ -10,4 +10,6 @@ public interface EBGRegistrationService {
     ResponseEntity<ApiResponse<Object>> verifyEbgMobile(Long userId, String uuid, String dataJson);
 
     ResponseEntity<ApiResponse<Object>> confirmEbgMobile(Long userId, String uuid, String dataJson);
+
+    ResponseEntity<ApiResponse<Object>> getClassIIV(Long userId, String uuid);
 }

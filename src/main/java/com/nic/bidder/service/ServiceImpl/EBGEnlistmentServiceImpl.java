@@ -328,10 +328,20 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
             return ApiResponse.badRequest("Document UUIDs are not initialized. Save the draft first.");
         }
 
+        if (dto.getUuid() == null || !dto.getUuid().equals(enlistmentDetails.getApplicationUuid())) {
+            return ApiResponse.badRequest("Application UUID does not match the selected enlistment");
+        }
+
+        String imageUUID = resolveEnlistmentImageUuid(enlistmentDocument, dto.getDocumentType());
+        if (imageUUID == null || imageUUID.isBlank()) {
+            return ApiResponse.badRequest("Requested document is not available");
+        }
+
         GetImageDTO getImageDTO = new GetImageDTO(
                 user.getId(),
                 enlistmentDetails.getId(),
-                enlistmentDetails.getApplicationUuid()
+                enlistmentDetails.getApplicationUuid(),
+                imageUUID
         );
 
         Response<Object> documentResponse;
@@ -355,6 +365,19 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         response.put("documents", documentResponse.getData());
 
         return ApiResponse.success("Enlistment documents fetched successfully", response);
+    }
+
+    private String resolveEnlistmentImageUuid(EnlistmentDocument enlistmentDocument, EnlistmentDocumentType documentType) {
+        if (documentType == null) {
+            return null;
+        }
+
+        return switch (documentType) {
+            case PAN_CARD -> enlistmentDocument.getPanCardDocUuid();
+            case AADHAAR_CARD -> enlistmentDocument.getAadhaarCardDocUuid();
+            case BANK_PASSBOOK -> enlistmentDocument.getBankDocumentUuid();
+            case ENLISTMENT_DOCUMENT -> enlistmentDocument.getEnlistmentDocumentUuid();
+        };
     }
 
     private void normalizeEnlistmentDetails(EnlistmentDetailsDTO dto) {

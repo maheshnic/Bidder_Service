@@ -63,4 +63,16 @@ public class EBGRegistrationController {
         String uuid = jwtUtil.extractUUID(token);
         return ebgRegistrationService.confirmEbgMobile(userId, uuid, dataJson);
     }
+
+    @GetMapping("list")
+    @Operation(summary = "Get user class I-IV details")
+    public ResponseEntity<ApiResponse<Object>> getClassIIV(@RequestHeader("Authorization") String authorizationHeader,
+                                                           @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgRegistrationService.getClassIIV(userId, uuid);
+    }
 }
