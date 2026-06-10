@@ -648,6 +648,10 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         dto.setEnlistmentDocument(entity.getEnlistmentDocument());
         dto.setSubmitted(entity.getIsSubmitted());
         dto.setSubmittedOn(entity.getSubmittedOn());
+        dto.setIsVerified(entity.getIsVerified());
+        dto.setVerifiedBy(entity.getVerifierName());
+        dto.setVerifiedOn(entity.getVerifiedOn());
+        dto.setRemarks(entity.getRemarks());
         dto.setApplicationStatus(entity.getApplicationStatus());
         dto.setOfficeAddress(mapOfficeAddress(entity.getId()));
         dto.setBankDetails(mapBankDetails(entity.getId()));
@@ -807,6 +811,38 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         enlistmentDetailsRepository.save(enlistmentDetails);
 
         return ApiResponse.success("Enlistment status updated successfully");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentPendingList(Long userId, String uuid) {
+        return buildEnlistmentStatusList(userId, uuid, "PENDING", "Pending enlistments fetched successfully");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentApprovedList(Long userId, String uuid) {
+        return buildEnlistmentStatusList(userId, uuid, "APPROVED", "Approved enlistments fetched successfully");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentRejectedList(Long userId, String uuid) {
+        return buildEnlistmentStatusList(userId, uuid, "REJECTED", "Rejected enlistments fetched successfully");
+    }
+
+    private ResponseEntity<ApiResponse<Object>> buildEnlistmentStatusList(Long userId,
+                                                                          String uuid,
+                                                                          String status,
+                                                                          String successMessage) {
+        Users user = authService.getUserDetails(userId, uuid);
+        List<GetUserEnlistmentDTO> response = enlistmentDetailsRepository
+                .findByUserAndStatus(user.getId(), uuid, status)
+                .stream()
+                .map(this::mapToGetUserEnlistmentDTO)
+                .toList();
+
+        return ApiResponse.success(successMessage, response);
     }
 
     private EnlistmentDetails resolveEnlistmentForStatusUpdate(EnlistmentStatusDTO dto, String applicationNo,

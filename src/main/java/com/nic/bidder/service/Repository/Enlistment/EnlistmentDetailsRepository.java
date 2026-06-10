@@ -44,4 +44,15 @@ public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDet
     Optional<EnlistmentDetails> findByApplicationNoAndApplicationUuid(String applicationNo, String applicationUuid);
     Optional<EnlistmentDetails> findByApplicationNo(String applicationNo);
     Optional<EnlistmentDetails> findByApplicationUuid(String applicationUuid);
+
+    @Query("""
+            select e from EnlistmentDetails e
+            where e.userId.id = :userId
+              and e.userUuid = :userUuid
+              and upper(coalesce(e.applicationStatus, 'PENDING')) = upper(:status)
+            order by e.updatedAt desc
+            """)
+    List<EnlistmentDetails> findByUserAndStatus(@Param("userId") Long userId,
+                                                @Param("userUuid") String userUuid,
+                                                @Param("status") String status);
 }

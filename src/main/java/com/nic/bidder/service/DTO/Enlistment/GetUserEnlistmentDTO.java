@@ -36,6 +36,10 @@ public class GetUserEnlistmentDTO {
     private Boolean submitted;
     private LocalDateTime submittedOn;
     private String applicationStatus;
+    private Long isVerified;
+    private String verifiedBy;
+    private LocalDateTime verifiedOn;
+    private String remarks;
     private Boolean panCard;
     private Boolean aadhaarCard;
     private Boolean bankPassbook;

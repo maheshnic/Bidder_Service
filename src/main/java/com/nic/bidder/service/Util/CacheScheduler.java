@@ -78,7 +78,6 @@ public class CacheScheduler {
                 enlistment.setDepartmentSyncStatus(DEPARTMENT_SYNC_SYNCED);
                 enlistment.setDepartmentSyncLastError(null);
                 enlistment.setDepartmentSyncedOn(LocalDateTime.now());
-                enlistment.setApplicationStatus("DEPARTMENT_SYNCED");
                 enlistment.setSendForVerification(Boolean.TRUE);
                 enlistmentDetailsRepository.save(enlistment);
                 log.info("Department sync completed for applicationId={} applicationNo={}",

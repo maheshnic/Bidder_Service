@@ -103,4 +103,40 @@ public class EBGEnlistmentController {
         String uuid = jwtUtil.extractUUID(token);
         return ebgEnlistmentService.getEnlistmentDoc(userId, uuid, dataJson);
     }
+
+    @GetMapping("get-pending-list")
+    @Operation(summary = "Get user enlistment pending list")
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentPendingList(@RequestHeader("Authorization") String authorizationHeader,
+                                                                        @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgEnlistmentService.getEnlistmentPendingList(userId, uuid);
+    }
+
+    @GetMapping("get-approved-list")
+    @Operation(summary = "Get user enlistment approved list")
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentApprovedList(@RequestHeader("Authorization") String authorizationHeader,
+                                                                         @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgEnlistmentService.getEnlistmentApprovedList(userId, uuid);
+    }
+
+    @GetMapping("get-rejected-list")
+    @Operation(summary = "Get user enlistment rejected list")
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentRejectedList(@RequestHeader("Authorization") String authorizationHeader,
+                                                                         @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgEnlistmentService.getEnlistmentRejectedList(userId, uuid);
+    }
 }

@@ -19,4 +19,10 @@ public interface EBGEnlistmentService {
     ResponseEntity<ApiResponse<Object>> getEnlistmentDoc(Long userId, String uuid, String dataJson);
 
     Object enlistmentStatusUpdate(EnlistmentStatusDTO dto);
+
+    ResponseEntity<ApiResponse<Object>> getEnlistmentPendingList(Long userId, String uuid);
+
+    ResponseEntity<ApiResponse<Object>> getEnlistmentApprovedList(Long userId, String uuid);
+
+    ResponseEntity<ApiResponse<Object>> getEnlistmentRejectedList(Long userId, String uuid);
 }
