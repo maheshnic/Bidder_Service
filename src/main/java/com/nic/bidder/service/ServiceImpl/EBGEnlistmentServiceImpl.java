@@ -7,6 +7,8 @@ import com.nic.bidder.service.Config.Constants;
 import com.nic.bidder.service.DTO.CoreDetails.OfficeAddressDTO;
 import com.nic.bidder.service.DTO.Enlistment.*;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
+import com.nic.bidder.service.DTO.Enlistment.GetEnlistmentDocumentRequestDTO;
+import com.nic.bidder.service.Document.GetImageDTO;
 import com.nic.bidder.service.Document.ImageDTO;
 import com.nic.bidder.service.Entity.Enlistment.BankDetails;
 import com.nic.bidder.service.Entity.Enlistment.EnlistmentDetails;
@@ -294,6 +296,65 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         } catch (RuntimeException ex) {
             return ApiResponse.internalServerError(ex.getMessage());
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentDoc(Long userId, String uuid, String dataJson) {
+        GetEnlistmentDocumentRequestDTO dto;
+        try {
+            dto = objectMapper.readValue(dataJson, GetEnlistmentDocumentRequestDTO.class);
+        } catch (Exception e) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
+
+        Set<ConstraintViolation<GetEnlistmentDocumentRequestDTO>> violations = validator.validate(dto);
+        if (!violations.isEmpty()) {
+            return ApiResponse.badRequest(ValidationUtil.getFirstErrorMessage(violations));
+        }
+
+        Users user = authService.getUserDetails(userId, uuid);
+        EnlistmentDetails enlistmentDetails = enlistmentDetailsRepository
+                .findDraftByUserAndApplicationNo(user, uuid, dto.getApplicationId(), dto.getApplicationNo())
+                .orElse(null);
+        if (enlistmentDetails == null) {
+            return ApiResponse.badRequest("Draft enlistment application not found.");
+        }
+
+        EnlistmentDocument enlistmentDocument = enlistmentDocumentRepository
+                .findByApplicationId_Id(enlistmentDetails.getId())
+                .orElse(null);
+        if (enlistmentDocument == null) {
+            return ApiResponse.badRequest("Document UUIDs are not initialized. Save the draft first.");
+        }
+
+        GetImageDTO getImageDTO = new GetImageDTO(
+                user.getId(),
+                enlistmentDetails.getId(),
+                enlistmentDetails.getApplicationUuid()
+        );
+
+        Response<Object> documentResponse;
+        try {
+            documentResponse = finClientDocument.getDocument(getImageDTO);
+        } catch (RuntimeException ex) {
+            return ApiResponse.internalServerError(ex.getMessage());
+        }
+
+        if (documentResponse == null) {
+            return ApiResponse.badRequest("Document service returned no response");
+        }
+        if (!Boolean.TRUE.equals(documentResponse.getStatus())) {
+            String message = documentResponse.getMessage() != null && !documentResponse.getMessage().isBlank()
+                    ? documentResponse.getMessage()
+                    : "Unable to fetch enlistment documents";
+            return ApiResponse.badRequest(message);
+        }
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("documents", documentResponse.getData());
+
+        return ApiResponse.success("Enlistment documents fetched successfully", response);
     }
 
     private void normalizeEnlistmentDetails(EnlistmentDetailsDTO dto) {

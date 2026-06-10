@@ -2,6 +2,7 @@ package com.nic.bidder.service.Controller;
 
 import com.nic.bidder.service.DTO.Enlistment.EnlistmentDetailsDTO;
 import com.nic.bidder.service.DTO.Enlistment.EnlistmentDocumentUploadDTO;
+import com.nic.bidder.service.DTO.Enlistment.GetEnlistmentDocumentRequestDTO;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
@@ -88,5 +89,18 @@ public class EBGEnlistmentController {
         Long userId = jwtUtil.extractUserId(token);
         String uuid = jwtUtil.extractUUID(token);
         return ebgEnlistmentService.submitEnlistmentDocuments(userId, uuid, dataJson);
+    }
+
+    @PostMapping("get-documents")
+    @Operation(requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = GetEnlistmentDocumentRequestDTO.class))))
+    public ResponseEntity<ApiResponse<Object>> getEnlistmentDoc(@RequestHeader("Authorization") String authorizationHeader,
+                                                                @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+                                                                @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgEnlistmentService.getEnlistmentDoc(userId, uuid, dataJson);
     }
 }

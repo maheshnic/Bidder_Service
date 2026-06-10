@@ -16,5 +16,7 @@ public interface EBGEnlistmentService {
 
     ResponseEntity<ApiResponse<Object>> submitEnlistmentDocuments(Long userId, String uuid, String dataJson);
 
+    ResponseEntity<ApiResponse<Object>> getEnlistmentDoc(Long userId, String uuid, String dataJson);
+
     Object enlistmentStatusUpdate(EnlistmentStatusDTO dto);
 }
