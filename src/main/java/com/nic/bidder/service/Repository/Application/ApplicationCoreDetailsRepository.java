@@ -35,6 +35,18 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
                                                        @Param("userUuid") String userUuid,
                                                        Pageable pageable);
 
+    @Query("""
+            select a from ApplicationCoreDetails a
+            where a.userId = :user
+              and a.userUuid = :userUuid
+              and upper(coalesce(a.finalStatus, '')) = upper(:finalStatus)
+            order by a.id desc
+            """)
+    List<ApplicationCoreDetails> findLatestByUserAndFinalStatus(@Param("user") Users user,
+                                                                @Param("userUuid") String userUuid,
+                                                                @Param("finalStatus") String finalStatus,
+                                                                Pageable pageable);
+
     boolean existsByPanNumberIgnoreCase(String panNumber);
     boolean existsByMobileNumber(String mobileNumber);
 }

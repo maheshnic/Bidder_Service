@@ -511,11 +511,8 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         enlistmentDocumentRepository.save(enlistmentDocument);
     }
 
-    private String uploadEnlistmentDocument(Users user,
-                                            EnlistmentDetails enlistmentDetails,
-                                            String base64Document,
-                                            String documentLabel,
-                                            String expectedDocumentUuid) {
+    private String uploadEnlistmentDocument(Users user, EnlistmentDetails enlistmentDetails, String base64Document,
+                                            String documentLabel, String expectedDocumentUuid) {
         if (base64Document == null || base64Document.isBlank()) {
             throw new IllegalArgumentException(documentLabel + " file is required");
         }

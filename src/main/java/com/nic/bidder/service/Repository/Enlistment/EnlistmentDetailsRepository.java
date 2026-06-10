@@ -2,6 +2,7 @@ package com.nic.bidder.service.Repository.Enlistment;
 
 import com.nic.bidder.service.Entity.Enlistment.EnlistmentDetails;
 import com.nic.bidder.service.Entity.Users;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -32,6 +33,17 @@ public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDet
     List<EnlistmentDetails> findByUserId_IdAndUserUuid(Long userId, String userUuid);
 
     @Query("""
+                SELECT e
+                FROM EnlistmentDetails e
+                WHERE e.userId.id = :userId
+                  AND e.userUuid = :userUuid
+                  AND e.isVerified = 1L
+                  AND e.vendorCode = :vendorCode
+            """)
+    Optional<EnlistmentDetails> findByUserAndStatus(@Param("userId") Long userId, @Param("userUuid") String userUuid,
+                                                    @Param("vendorCode") String vendorCode);
+
+    @Query("""
             select e from EnlistmentDetails e
             join fetch e.userId
             where e.isSubmitted = true
@@ -42,17 +54,8 @@ public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDet
     List<EnlistmentDetails> findDepartmentSyncCandidates(@Param("statuses") Collection<String> statuses);
 
     Optional<EnlistmentDetails> findByApplicationNoAndApplicationUuid(String applicationNo, String applicationUuid);
-    Optional<EnlistmentDetails> findByApplicationNo(String applicationNo);
-    Optional<EnlistmentDetails> findByApplicationUuid(String applicationUuid);
 
-    @Query("""
-            select e from EnlistmentDetails e
-            where e.userId.id = :userId
-              and e.userUuid = :userUuid
-              and upper(coalesce(e.applicationStatus, 'PENDING')) = upper(:status)
-            order by e.updatedAt desc
-            """)
-    List<EnlistmentDetails> findByUserAndStatus(@Param("userId") Long userId,
-                                                @Param("userUuid") String userUuid,
-                                                @Param("status") String status);
+    Optional<EnlistmentDetails> findByApplicationNo(String applicationNo);
+
+    Optional<EnlistmentDetails> findByApplicationUuid(String applicationUuid);
 }
