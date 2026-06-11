@@ -84,6 +84,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         initiate.setEnlistApplicationId(enlistment.getId());
         initiate.setEnlistApplicationUuid(enlistment.getApplicationUuid());
         initiate.setEnlistApplicationNo(enlistment.getApplicationNo());
+        initiate.setInitiateUuid(authService.generateUUId());
         initiate.setVendorCode(trimToNull(dto.getVendorCode()));
         initiate.setOrderType(trimToNull(dto.getOrderType()));
         initiate.setOrderReference(trimToNull(dto.getOrderReference()));
@@ -91,12 +92,12 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         initiate.setTenderDate(dto.getTenderDate());
         initiate.setNatureOfEntity(dto.getNatureOfEntity());
         initiate.setGuaranteeAmount(trimToNull(dto.getBgAmount()));
-        initiate.setGuaranteeAmountWord(trimToNull(dto.getBgAmount()));
+        initiate.setGuaranteeAmountWord(trimToNull(dto.getGuaranteeAmountWord()));
         initiate.setBusinessUnitCode(trimToNull(dto.getBusinessUnitCode()));
         initiate.setRelationship(trimToNull(dto.getRelationship()));
         initiate.setPortalId(portalId);
-        initiate.setEbgChallan(generateChallanNumber());
-        initiate.setTransactionNo(generateTransactionNo());
+        initiate.setEbgChallanNo(generateTransactionNo());
+        initiate.setContactRefNo(generateContactRefNo());
         initiate.setEbgGeneratedOn(LocalDateTime.now());
         initiate.setExpiryDate(dto.getExpiryDate());
         initiate.setClaimExpiryDate(dto.getClaimExpiryDate());
@@ -104,39 +105,38 @@ public class EBGChallanServiceImpl implements EBGChallanService {
 
         Initiate saved = initiateRepository.save(initiate);
         String qrCodeDataUri = qrCodeService.generatePngDataUri(buildQrPayload(saved));
-        String html = renderChallanHtml(saved, enlistment, dto, qrCodeDataUri);
+        String html = renderChallanHtml(saved, enlistment, qrCodeDataUri);
         byte[] pdfBytes = renderPdf(html);
         String pdfBase64 = Base64.getEncoder().encodeToString(pdfBytes);
         uploadChallanPdf(user, saved, pdfBase64);
 
         LinkedHashMap<String, Object> response = new LinkedHashMap<>();
-        response.put("ebgChallan", saved.getEbgChallan());
-        response.put("transactionNo", saved.getTransactionNo());
-        response.put("ebgChallanDocUuid", saved.getEbgChallanDocUuid());
+        response.put("ebgChallanNo", saved.getEbgChallanNo());
+        response.put("document", pdfBase64);
         response.put("generatedOn", saved.getEbgGeneratedOn());
         response.put("pdfGenerated", Boolean.TRUE);
 
         return ApiResponse.created("Challan generated successfully", response);
     }
 
-    private String renderChallanHtml(Initiate saved, EnlistmentDetails enlistment, OrderEntryDTO dto, String qrCodeDataUri) {
+    private String renderChallanHtml(Initiate saved, EnlistmentDetails enlistment, String qrCodeDataUri) {
         Context context = new Context(Locale.ENGLISH);
         context.setVariable("qrCodeBase64", qrCodeDataUri);
-        context.setVariable("transactionId", saved.getEbgChallan());
+        context.setVariable("ebgChallanNo", saved.getEbgChallanNo());
         context.setVariable("portalId", saved.getPortalId());
         context.setVariable("entityPanNumber", enlistment.getPanNumber());
         context.setVariable("entityName", enlistment.getApplicantName());
         context.setVariable("entityEmailId", enlistment.getEmailAddress());
         context.setVariable("businessUnitCode", saved.getBusinessUnitCode());
-        context.setVariable("representativeName", getRepresentativeName(enlistment, saved.getUserId()));
+        context.setVariable("representativeName", getRepresentativeName(saved.getUserId()));
         context.setVariable("relationship", saved.getRelationship());
-        context.setVariable("primaryEmailId", enlistment.getEmailAddress());
-        context.setVariable("primaryMobileNumber", enlistment.getMobileNumber());
+        context.setVariable("primaryEmailId", enlistment.getUserId().getEmailAddress());
+        context.setVariable("primaryMobileNumber", enlistment.getUserId().getContactNumber());
         context.setVariable("bgAmount", saved.getGuaranteeAmount());
         context.setVariable("bgAmountInWords", saved.getGuaranteeAmountWord());
         context.setVariable("expiryDate", formatDate(saved.getExpiryDate()));
         context.setVariable("claimExpiryDate", formatDate(saved.getClaimExpiryDate()));
-        context.setVariable("contractReferenceNumber", dto.getOrderReference());
+        context.setVariable("contractReferenceNumber", saved.getContactRefNo());
         context.setVariable("vendorCode", saved.getVendorCode());
         context.setVariable("generatedOn", formatDateTime(saved.getEbgGeneratedOn()));
         context.setVariable("orderType", saved.getOrderType());
@@ -163,7 +163,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         EBGChallanDTO dto = EBGChallanDTO.builder()
                 .userId(user.getId())
                 .ebgChallanId(saved.getId())
-                .ebgChallanNo(saved.getTransactionNo())
+                .ebgChallanNo(saved.getEbgChallanNo())
                 .ebgChallanUUID(saved.getEbgChallanDocUuid())
                 .document(pdfBase64)
                 .build();
@@ -194,34 +194,64 @@ public class EBGChallanServiceImpl implements EBGChallanService {
     private String buildQrPayload(Initiate saved) {
         return String.join(" | ",
                 "eBG Challan",
-                "ChallanNo=" + safe(saved.getEbgChallan()),
+                "ChallanNo=" + safe(saved.getEbgChallanNo()),
                 "Amount=" + safe(saved.getGuaranteeAmount()),
                 "VendorCode=" + safe(saved.getVendorCode()),
                 "PortalId=" + safe(saved.getPortalId()));
     }
 
-    private String getRepresentativeName(EnlistmentDetails enlistment, Users user) {
-        String applicantName = trimToNull(enlistment.getApplicantName());
-        if (applicantName != null) {
-            return applicantName;
-        }
+    private String getRepresentativeName(Users user) {
+
+        String firstName = trimToNull(user.getFirstName());
+        String middleName = trimToNull(user.getMiddleName());
+        String lastName = trimToNull(user.getLastName());
+
         StringBuilder fullName = new StringBuilder();
+
+        if (firstName != null) {
+            fullName.append(firstName);
+        }
+
+        if (middleName != null) {
+            if (!fullName.isEmpty()) {
+                fullName.append(" ");
+            }
+            fullName.append(middleName);
+        }
+
+        if (lastName != null) {
+            if (!fullName.isEmpty()) {
+                fullName.append(" ");
+            }
+            fullName.append(lastName);
+        }
+
+        if (!fullName.isEmpty()) {
+            return fullName.toString();
+        }
+        fullName.setLength(0);
+
         if (trimToNull(user.getFirstName()) != null) {
             fullName.append(user.getFirstName().trim());
         }
+
         if (trimToNull(user.getMiddleName()) != null) {
             if (!fullName.isEmpty()) {
-                fullName.append(' ');
+                fullName.append(" ");
             }
             fullName.append(user.getMiddleName().trim());
         }
+
         if (trimToNull(user.getLastName()) != null) {
             if (!fullName.isEmpty()) {
-                fullName.append(' ');
+                fullName.append(" ");
             }
             fullName.append(user.getLastName().trim());
         }
-        return fullName.isEmpty() ? user.getUsername() : fullName.toString();
+
+        return !fullName.isEmpty()
+                ? fullName.toString()
+                : user.getUsername();
     }
 
     private String formatDate(LocalDate date) {
@@ -242,18 +272,29 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         return value == null ? "" : value;
     }
 
-    private String generateChallanNumber() {
-        String timestamp = java.time.LocalDateTime.now()
-                .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-        int suffix = new SecureRandom().nextInt(9000) + 1000;
-        return "EBG-CH-" + timestamp + "-" + suffix;
+    private String generateContactRefNo() {
+        String year = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy"));
+
+        SecureRandom random = new SecureRandom();
+
+        StringBuilder sb = new StringBuilder(portalId);
+        sb.append(year);
+
+        for (int i = 0; i < 10; i++) {
+            sb.append(random.nextInt(10));
+        }
+        return sb.toString();
     }
 
     private String generateTransactionNo() {
-        SecureRandom random = new SecureRandom();
-        StringBuilder sb = new StringBuilder("TR");
+        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMyyyy"));
 
-        for (int i = 0; i < 16; i++) {
+        SecureRandom random = new SecureRandom();
+
+        StringBuilder sb = new StringBuilder("TRP");
+        sb.append(date);
+
+        for (int i = 0; i < 10; i++) {
             sb.append(random.nextInt(10));
         }
 

@@ -30,6 +30,7 @@ public class OrderEntryDTO {
     private Long natureOfEntity;
     @NotNull(message = "Guarantee amount is required")
     private String bgAmount;
+    private String guaranteeAmountWord;
     private String businessUnitCode;
     private String relationship;
     @NotNull(message = "Expiry date is required")

@@ -40,6 +40,9 @@ public class Initiate extends BaseEntity {
     @Column(name = "enlist_application_no", nullable = false)
     private String enlistApplicationNo;
 
+    @Column(name = "initiate_uuid", nullable = false)
+    private String initiateUuid;
+
     @Column(name = "vendor_code")
     private String vendorCode;
 
@@ -73,11 +76,11 @@ public class Initiate extends BaseEntity {
     @Column(name = "portal_id")
     private String portalId;
 
-    @Column(name = "ebg_challan")
-    private String ebgChallan;
+    @Column(name = "ebg_challan_no")
+    private String ebgChallanNo;
 
-    @Column(name = "transaction_no")
-    private String transactionNo;
+    @Column(name = "contact_reference_no")
+    private String contactRefNo;
 
     @Column(name = "ebg_generated_on", nullable = false)
     private LocalDateTime ebgGeneratedOn;
