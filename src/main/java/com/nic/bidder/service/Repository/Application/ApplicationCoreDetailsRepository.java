@@ -43,4 +43,13 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
     boolean existsByPanNumberIgnoreCase(String panNumber);
     boolean existsByMobileNumber(String mobileNumber);
 
+@Query("""
+        select a from ApplicationCoreDetails a
+        where a.userId = :user
+          and a.userUuid = :userUuid
+        order by a.id desc
+        """)
+List<ApplicationCoreDetails> findByUserAndUserUuid(@Param("user") Users user,
+                                                   @Param("userUuid") String userUuid);
+
 }

@@ -64,7 +64,7 @@ public class EBGRegistrationController {
         return ebgRegistrationService.confirmEbgMobile(userId, uuid, dataJson);
     }
 
-    @GetMapping("list")
+    @GetMapping("get-IIV-Coredetails")
     @Operation(summary = "Get user class I-IV details")
     public ResponseEntity<ApiResponse<Object>> getClassIIV(@RequestHeader("Authorization") String authorizationHeader,
                                                            @RequestHeader(value = "X-Encrypted") String encryptedFlag) {

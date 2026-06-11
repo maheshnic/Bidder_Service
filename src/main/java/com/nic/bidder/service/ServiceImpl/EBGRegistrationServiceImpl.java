@@ -43,7 +43,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
-
+import java.util.List;
 
 @Slf4j
 @Service
@@ -286,11 +286,46 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         return confirmEbgMobileOtp(user, mobile, otp);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public ResponseEntity<ApiResponse<Object>> getClassIIV(Long userId, String uuid) {
-        return null;
-    }
+@Override
+@Transactional(readOnly = true)
+public ResponseEntity<ApiResponse<Object>> getClassIIV(Long userId, String uuid) {
+    Users user = authService.getUserDetails(userId, uuid);
+
+List<Map<String, Object>> response = applicationCoreDetailsRepository
+        .findByUserAndUserUuid(user, uuid)
+        .stream()
+        .map(this::mapToClassIIVResponse)
+        .toList();
+
+    return ApiResponse.success("Class I-IV details fetched successfully", response);
+}
+
+private Map<String, Object> mapToClassIIVResponse(ApplicationCoreDetails details) {
+    Map<String, Object> response = new LinkedHashMap<>();
+
+    response.put("applicationId", details.getId());
+    response.put("applicationUuid", details.getApplicationUuid());
+    response.put("applicationNo", details.getApplicationNo());
+    response.put("classOfContractor", details.getClassOfContractor());
+    response.put("applicantName", details.getApplicantName());
+    response.put("dateOfBirth", details.getDateOfBirth());
+    response.put("fatherName", details.getFatherName());
+    response.put("panNumber", details.getPanNumber());
+    response.put("natureOfEntity", details.getNatureOfEntity());
+    response.put("contractorOrFirmName", details.getContractorOrFirmName());
+    response.put("appliedAs", details.getAppliedAs());
+    response.put("tradeLicenceNo", details.getTradeLicenceNo());
+    response.put("registrationNo", details.getRegistrationNo());
+    response.put("gstNumber", details.getGstNumber());
+    response.put("isOutsideTripura", details.getIsOutsideTripura());
+    response.put("hasPowerOfAttorney", details.getHasPowerOfAttorney());
+    response.put("mobileNumber", details.getMobileNumber());
+    response.put("emailAddress", details.getEmailAddress());
+    response.put("finalStatus", details.getFinalStatus());
+    response.put("submitted", details.getIsSubmitted());
+
+    return response;
+}
 
     private ResponseEntity<ApiResponse<Object>> sendEbgMobileOtp(Users user, String mobile) {
         String keySuffix = ebgMobileOtpKeySuffix(user, mobile);
