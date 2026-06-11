@@ -18,22 +18,15 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
             select a from ApplicationCoreDetails a
             where a.userId = :user
               and a.userUuid = :userUuid
+              and a.applicationId = :applicationId
               and (:applicationUuid is null or a.applicationUuid = :applicationUuid)
             """)
     Optional<ApplicationCoreDetails> findByUserAndUuidAndApplicationUuid(@Param("user") Users user,
                                                                          @Param("userUuid") String userUuid,
+                                                                         @Param("applicationId") Long applicationId,
                                                                          @Param("applicationUuid") String applicationUuid);
 
-    @Query("""
-            select a from ApplicationCoreDetails a
-            where a.userId = :user
-              and a.userUuid = :userUuid
-              and (a.isSubmitted = false or a.isSubmitted is null)
-            order by a.id desc
-            """)
-    List<ApplicationCoreDetails> findLatestDraftByUser(@Param("user") Users user,
-                                                       @Param("userUuid") String userUuid,
-                                                       Pageable pageable);
+    Optional<ApplicationCoreDetails> findByUserIdAndUsersUuidAndIdAndApplicationUuid(Users user, String userUuid, Long applicationId , String applicationUuid);
 
     @Query("""
             select a from ApplicationCoreDetails a

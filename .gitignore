@@ -1,4 +1,5 @@
 HELP.md
+pom.xml
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
@@ -31,5 +32,10 @@ build/
 
 ### VS Code ###
 .vscode/
-./POSTMAN_APIS.txt
+
+
+### Local application config / entrypoint ###
+src/main/java/com/nic/bidder/service/EbgUserServiceApplication.java
+src/main/resources/application.properties
+src/main/resources/application.yaml
 

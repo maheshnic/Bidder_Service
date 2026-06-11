@@ -11,8 +11,6 @@ import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.IndicateActionService;
 import lombok.RequiredArgsConstructor;
-
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -40,7 +38,7 @@ public class IndicateActionServiceImpl
                         return ApiResponse.badRequest("Invalid JSON data", null);
                 }
 
-                ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+                ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid , request.getApplicationId() , request.getApplicationUuid());
 
                 IndicateAction entity = IndicateAction.builder()
                                 .applicationId(application)
@@ -63,9 +61,9 @@ public class IndicateActionServiceImpl
                 return ApiResponse.created("Indicate Action saved successfully", response);
         }
 
-        private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
+        private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid, Long applicationId , String applicationUuid) {
                 Users user = authService.getUserDetails(userId, uuid);
-                return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+                return applicationCoreDetailsRepository.findByUserIdAndUsersUuidAndIdAndApplicationUuid(user, uuid, applicationId , applicationUuid )
                                 .stream()
                                 .findFirst()
                                 .orElseThrow(() -> new RuntimeException("Application core details not found"));

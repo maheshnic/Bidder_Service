@@ -13,7 +13,7 @@ import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.DecisionSectionService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -41,7 +41,7 @@ public class DecisionSectionServiceImpl implements DecisionSectionService {
             return ApiResponse.badRequest("Invalid JSON data", null);
         }
 
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid , request.getApplicationId() , request.getApplicationUuid());
 
         DecisionSection decisionSection = DecisionSection.builder()
                 .applicationId(application)
@@ -75,12 +75,16 @@ public class DecisionSectionServiceImpl implements DecisionSectionService {
 
         return ApiResponse.created("Decision section saved successfully", decisionSection);
     }
+    private ApplicationCoreDetails getLatestDraftApplication(
+        Long userId,
+        String uuid,
+        Long applicationId,
+        String applicationUuid) {
 
-    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
-        Users user = authService.getUserDetails(userId, uuid);
-        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Application core details not found"));
-    }
+    Users user = authService.getUserDetails(userId, uuid);
+
+    return applicationCoreDetailsRepository
+            .findByUserAndUuidAndApplicationUuid(user, uuid, applicationId, applicationUuid)
+            .orElseThrow(() -> new RuntimeException("Application core details not found"));
+}
 }

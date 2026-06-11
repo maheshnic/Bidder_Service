@@ -16,9 +16,9 @@ import lombok.Setter;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class IndicateActionRequest {
 
-    private String applicationId;
+    private Long applicationId;
 
-    // private String applicationUuid;
+     private String applicationUuid;
 
     // private String applicationNo;
 
