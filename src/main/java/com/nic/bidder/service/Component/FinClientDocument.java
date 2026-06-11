@@ -8,7 +8,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "EBG-Document", url = "${document.gateway.url}", path = "/api/v1/document/public")
+@FeignClient(name = "DOCUMENT-SERVICE",contextId = "DocumentClient", path = "${app.api.feign-base-path}/document/public")
 public interface FinClientDocument {
 
     @PostMapping("upload")

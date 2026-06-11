@@ -48,7 +48,7 @@ spring:
 logging:
   level:
     org.springframework: INFO
-    com.recruitment: DEBUG
+    com.nic.bidder.service: DEBUG
     org.springframework.web.multipart: DEBUG
     org.apache.coyote.http11: DEBUG
     org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: DEBUG

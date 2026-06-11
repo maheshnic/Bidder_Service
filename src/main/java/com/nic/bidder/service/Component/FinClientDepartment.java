@@ -7,7 +7,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "EBG-Department", url = "${department.gateway.url}", path = "/api/v1/checker/public")
+@FeignClient(name = "DEPARTMENT-SERVICE", contextId = "DepartmentClient", path = "${app.api.feign-base-path}/checker/public")
 public interface FinClientDepartment {
 
     @PostMapping("ebg/enlistment/registration")
