@@ -314,11 +314,9 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         }
 
         Users user = authService.getUserDetails(userId, uuid);
-        EnlistmentDetails enlistmentDetails = enlistmentDetailsRepository
-                .findDraftByUserAndApplicationNo(user, uuid, dto.getApplicationId(), dto.getApplicationNo())
-                .orElse(null);
+        EnlistmentDetails enlistmentDetails = resolveEnlistmentForDocumentFetch(user, dto);
         if (enlistmentDetails == null) {
-            return ApiResponse.badRequest("Draft enlistment application not found.");
+            return ApiResponse.badRequest("Enlistment application not found.");
         }
 
         EnlistmentDocument enlistmentDocument = enlistmentDocumentRepository
@@ -328,8 +326,8 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
             return ApiResponse.badRequest("Document UUIDs are not initialized. Save the draft first.");
         }
 
-        if (dto.getUuid() == null || !dto.getUuid().equals(enlistmentDetails.getApplicationUuid())) {
-            return ApiResponse.badRequest("Application UUID does not match the selected enlistment");
+        if (dto.getUuid() == null ) {
+            return ApiResponse.badRequest("document UUID is required");
         }
 
         String imageUUID = resolveEnlistmentImageUuid(enlistmentDocument, dto.getDocumentType());
@@ -365,6 +363,47 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         response.put("documents", documentResponse.getData());
 
         return ApiResponse.success("Enlistment documents fetched successfully", response);
+    }
+
+    private EnlistmentDetails resolveEnlistmentForDocumentFetch(Users user, GetEnlistmentDocumentRequestDTO dto) {
+        String applicationNo = trimToNull(dto.getApplicationNo());
+        String applicationUuid = dto.getApplicationUuid();
+
+        if (dto.getApplicationId() != null) {
+            Optional<EnlistmentDetails> enlistmentDetails = enlistmentDetailsRepository.findById(dto.getApplicationId());
+            if (enlistmentDetails.isPresent() && isOwnedByUser(enlistmentDetails.get(), user)) {
+                return enlistmentDetails.get();
+            }
+        }
+
+        if (applicationNo != null && applicationUuid != null) {
+            Optional<EnlistmentDetails> enlistmentDetails = enlistmentDetailsRepository
+                    .findByApplicationNoAndApplicationUuid(applicationNo, applicationUuid);
+            if (enlistmentDetails.isPresent() && isOwnedByUser(enlistmentDetails.get(), user)) {
+                return enlistmentDetails.get();
+            }
+        }
+
+        if (applicationNo != null) {
+            Optional<EnlistmentDetails> enlistmentDetails = enlistmentDetailsRepository.findByApplicationNo(applicationNo);
+            if (enlistmentDetails.isPresent() && isOwnedByUser(enlistmentDetails.get(), user)) {
+                return enlistmentDetails.get();
+            }
+        }
+
+        if (applicationUuid != null) {
+            Optional<EnlistmentDetails> enlistmentDetails = enlistmentDetailsRepository.findByApplicationUuid(applicationUuid);
+            if (enlistmentDetails.isPresent() && isOwnedByUser(enlistmentDetails.get(), user)) {
+                return enlistmentDetails.get();
+            }
+        }
+
+        return null;
+    }
+
+    private boolean isOwnedByUser(EnlistmentDetails enlistmentDetails, Users user) {
+        return enlistmentDetails.getUserId() != null
+                && user.getId().equals(enlistmentDetails.getUserId().getId());
     }
 
     private String resolveEnlistmentImageUuid(EnlistmentDocument enlistmentDocument, EnlistmentDocumentType documentType) {

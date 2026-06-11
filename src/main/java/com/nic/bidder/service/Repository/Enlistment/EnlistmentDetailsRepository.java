@@ -55,6 +55,8 @@ public interface EnlistmentDetailsRepository extends JpaRepository<EnlistmentDet
 
     Optional<EnlistmentDetails> findByApplicationNoAndApplicationUuid(String applicationNo, String applicationUuid);
 
+    Optional<EnlistmentDetails> findByIdAndApplicationUuidAndApplicationNo(Long applicationId, String applicationUuid, String applicationNo);
+
     Optional<EnlistmentDetails> findByApplicationNo(String applicationNo);
 
     Optional<EnlistmentDetails> findByApplicationUuid(String applicationUuid);
