@@ -14,7 +14,7 @@ import lombok.Setter;
 public class EntityDetailsDTO {
 
     @NotBlank(message = "Contractor or Firm name is required")
-    private String ContractorOrFirmName;
+    private String contractorOrFirmName;
 
     private Long appliedAs;
 

@@ -11,13 +11,11 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PowerOfAttorneyDTO {
 
-    private String applicationId;
-
     private String powerOfAttorneyName;
 
     private String liabilities;
 
     private String registrationNumber;
 
-    private String Nationality;
+    private String nationality;
 }
