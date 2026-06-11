@@ -7,10 +7,11 @@ import com.nic.bidder.service.Entity.Users;
 import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
 import com.nic.bidder.service.Repository.Application.AnnexureIIIWorkNotCompletedRepository;
 import com.nic.bidder.service.Response.ApiResponse;
+import com.nic.bidder.service.Service.AnnexureIIIService;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.AnnexureIIIWorkNotCompletedService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -24,6 +25,7 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
     private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
     private final AuthService authService;
     private final ObjectMapper objectMapper;
+    private final AnnexureIIIService annexureIIIService;
 
     @Override
     public ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson) {
@@ -34,7 +36,10 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
             return ApiResponse.badRequest("Invalid JSON data", null);
         }
 
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        Users user = authService.getUserDetails(userId, uuid);
+
+        ApplicationCoreDetails application = annexureIIIService.getLatestDraftApplication(user, uuid, request.getApplicationId(), request.getApplicationUuid());
+
         repository.save(mapToEntity(application, request));
         return ApiResponse.created("Annexure III work not completed saved successfully");
     }
@@ -60,13 +65,5 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
                 .authorityDetails(request.getAuthorityDetails())
                 .targetCompletionDate(request.getTargetCompletionDate())
                 .build();
-    }
-
-    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
-        Users user = authService.getUserDetails(userId, uuid);
-        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Application core details not found"));
     }
 }

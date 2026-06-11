@@ -10,7 +10,7 @@ import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.MachineryToolsPlantService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -18,79 +18,96 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 @RequiredArgsConstructor
 public class MachineryToolsPlantServiceImpl
-        implements MachineryToolsPlantService {
+                implements MachineryToolsPlantService {
 
-    private final MachineryToolsPlantRepository repository;
-    private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
-    private final AuthService authService;
-    private final ObjectMapper objectMapper;
+        private final MachineryToolsPlantRepository repository;
+        private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
+        private final AuthService authService;
+        private final ObjectMapper objectMapper;
 
-    @Override
-    public ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson) {
-        MachineryToolsPlantRequest request;
-        try {
-            request = objectMapper.readValue(dataJson, MachineryToolsPlantRequest.class);
-        } catch (Exception ex) {
-            return ApiResponse.badRequest("Invalid JSON data", null);
+        @Override
+        public ResponseEntity<ApiResponse<Object>> save(Long userId, String uuid, String dataJson) {
+                MachineryToolsPlantRequest request;
+                try {
+                        request = objectMapper.readValue(dataJson, MachineryToolsPlantRequest.class);
+                } catch (Exception ex) {
+                        return ApiResponse.badRequest("Invalid JSON data", null);
+                }
+
+                ApplicationCoreDetails application = getLatestDraftApplication(
+                                userId,
+                                uuid,
+                                request.getApplicationId(),
+                                request.getApplicationUuid());
+                MachineryToolsPlant entity = MachineryToolsPlant.builder()
+                                .applicationId(application)
+                                .applicationUuid(application.getApplicationUuid())
+                                .applicationNo(application.getApplicationNo())
+                                .machineryName(request.getMachineryName())
+                                .purchaseDate(request.getPurchaseDate())
+                                .quantity(request.getQuantity())
+                                .remarks(request.getRemarks())
+                                .build();
+
+                return ApiResponse.created("Machinery tools plant saved successfully", repository.save(entity));
         }
 
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-        MachineryToolsPlant entity =
-                MachineryToolsPlant.builder()
-                        .applicationId(application)
-                        .applicationUuid(application.getApplicationUuid())
-                        .applicationNo(application.getApplicationNo())
-                        .machineryName(request.getMachineryName())
-                        .purchaseDate(request.getPurchaseDate())
-                        .quantity(request.getQuantity())
-                        .remarks(request.getRemarks())
-                        .build();
+        @Override
+        public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid, String dataJson) {
+                MachineryToolsPlantRequest request;
+                try {
+                        request = objectMapper.readValue(dataJson, MachineryToolsPlantRequest.class);
+                } catch (Exception ex) {
+                        return ApiResponse.badRequest("Invalid JSON data", null);
+                }
 
-        return ApiResponse.created("Machinery tools plant saved successfully", repository.save(entity));
-    }
+                ApplicationCoreDetails application = getLatestDraftApplication(
+                                userId,
+                                uuid,
+                                request.getApplicationId(),
+                                request.getApplicationUuid());
 
-    @Override
-    public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid, String dataJson) {
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+                return ApiResponse.success(repository.findByApplicationId_Id(application.getId()));
+        }
 
-        return ApiResponse.success(repository.findByApplicationId_Id(application.getId()));
-    }
+        @Override
+        public MachineryToolsPlant update(
+                        Long id,
+                        MachineryToolsPlantRequest request) {
 
-    @Override
-    public MachineryToolsPlant update(
-            Long id,
-            MachineryToolsPlantRequest request) {
+                MachineryToolsPlant entity = repository.findById(id)
+                                .orElseThrow(() -> new RuntimeException("Record not found"));
 
-        MachineryToolsPlant entity =
-                repository.findById(id)
-                        .orElseThrow(() ->
-                                new RuntimeException("Record not found"));
+                entity.setMachineryName(
+                                request.getMachineryName());
 
-        entity.setMachineryName(
-                request.getMachineryName());
+                entity.setPurchaseDate(
+                                request.getPurchaseDate());
 
-        entity.setPurchaseDate(
-                request.getPurchaseDate());
+                entity.setQuantity(
+                                request.getQuantity());
 
-        entity.setQuantity(
-                request.getQuantity());
+                entity.setRemarks(
+                                request.getRemarks());
 
-        entity.setRemarks(
-                request.getRemarks());
+                return repository.save(entity);
+        }
 
-        return repository.save(entity);
-    }
+        @Override
+        public void delete(Long id) {
+                repository.deleteById(id);
+        }
 
-    @Override
-    public void delete(Long id) {
-        repository.deleteById(id);
-    }
+        private ApplicationCoreDetails getLatestDraftApplication(
+                        Long userId,
+                        String uuid,
+                        Long applicationId,
+                        String applicationUuid) {
 
-    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
-        Users user = authService.getUserDetails(userId, uuid);
-        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Application core details not found"));
-    }
+                Users user = authService.getUserDetails(userId, uuid);
+
+                return applicationCoreDetailsRepository
+                                .findByUserAndUuidAndApplicationUuid(user, uuid, applicationId, applicationUuid)
+                                .orElseThrow(() -> new RuntimeException("Application core details not found"));
+        }
 }

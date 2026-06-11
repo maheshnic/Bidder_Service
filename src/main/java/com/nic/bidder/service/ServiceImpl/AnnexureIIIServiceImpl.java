@@ -11,7 +11,6 @@ import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.AnnexureIIIService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -34,17 +33,15 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
             return ApiResponse.badRequest("Invalid JSON data", null);
         }
 
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        Users user = authService.getUserDetails(userId, uuid);
+
+        ApplicationCoreDetails application = getLatestDraftApplication(user, uuid, request.getApplicationId(), request.getApplicationUuid());
         AnnexureIII entity = mapToEntity(application, request);
         repository.save(entity);
 
         return ApiResponse.created("Annexure III saved successfully");
     }
 
-    @Override
-    public void delete(Long id) {
-        repository.deleteById(id);
-    }
 
     private AnnexureIII mapToEntity(ApplicationCoreDetails application, AnnexureIIIRequest request) {
 
@@ -69,9 +66,9 @@ public class AnnexureIIIServiceImpl implements AnnexureIIIService {
                 .build();
     }
 
-    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
-        Users user = authService.getUserDetails(userId, uuid);
-        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+    @Override
+    public ApplicationCoreDetails getLatestDraftApplication(Users users, String uuid, Long applicationId, String applicationUuid) {
+        return applicationCoreDetailsRepository.findByUserAndUuidAndApplicationUuid(users, uuid, applicationId, applicationUuid)
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Application core details not found"));

@@ -1,10 +1,13 @@
 package com.nic.bidder.service.DTO.CoreDetails;
+
 import lombok.Data;
 
 @Data
 public class PwdGeneralDeclarationsRequest {
 
-    private String applicationId;
+    private Long applicationId;
+
+    private String applicationUuid;
 
     private Boolean alreadyEnlistedWithPwd;
 

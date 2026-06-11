@@ -11,4 +11,5 @@ import java.util.List;
 public interface AnnexureIIIRepository extends JpaRepository<AnnexureIII, Long> {
 
     List<AnnexureIII> findByApplicationId_Id(Long applicationId);
+
 }

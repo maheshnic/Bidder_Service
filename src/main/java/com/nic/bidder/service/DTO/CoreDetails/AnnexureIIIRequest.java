@@ -8,8 +8,9 @@ import jakarta.validation.constraints.*;
 public class AnnexureIIIRequest {
 
     @NotBlank (message = "Application ID is required")
-    private String applicationId;
+    private Long applicationId;
 
+    private String applicationUuid;
 
     @NotBlank(message = "Work name is required")
     private String workName;

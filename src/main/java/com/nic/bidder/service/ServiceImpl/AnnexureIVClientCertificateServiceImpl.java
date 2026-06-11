@@ -10,7 +10,7 @@ import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
 import com.nic.bidder.service.Service.AnnexureIVClientCertificateService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -34,7 +34,7 @@ public class AnnexureIVClientCertificateServiceImpl
             return ApiResponse.badRequest("Invalid JSON data", null);
         }
 
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
+        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid , request.getApplicationId() , request.getApplicationUuid());
         AnnexureIVClientCertificate entity =
                 AnnexureIVClientCertificate.builder()
                         .applicationId(application)
@@ -62,10 +62,9 @@ public class AnnexureIVClientCertificateServiceImpl
 
     @Override
     public ResponseEntity<ApiResponse<Object>> getByUserId(Long userId, String uuid, String dataJson) {
-        ApplicationCoreDetails application = getLatestDraftApplication(userId, uuid);
-
-        return ApiResponse.success(repository.findByApplicationId_Id(application.getId()));
+        return null;
     }
+
 
     @Override
     public AnnexureIVClientCertificate update(
@@ -107,9 +106,9 @@ public class AnnexureIVClientCertificateServiceImpl
         repository.deleteById(id);
     }
 
-    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid) {
+    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid, Long applicationId, String applicationUuid) {
         Users user = authService.getUserDetails(userId, uuid);
-        return applicationCoreDetailsRepository.findLatestDraftByUser(user, uuid, PageRequest.of(0, 1))
+        return applicationCoreDetailsRepository.findByUserAndUuidAndApplicationUuid(user, uuid , applicationId ,applicationUuid )
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Application core details not found"));

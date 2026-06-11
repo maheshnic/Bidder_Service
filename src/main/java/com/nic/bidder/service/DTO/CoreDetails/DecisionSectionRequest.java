@@ -9,8 +9,10 @@ import lombok.Data;
 @Data
 public class DecisionSectionRequest {
 
-    @NotBlank(message = "Application ID is required")
-    private String applicationId;
+    @NotNull(message = "Application ID is required")
+    private Long applicationId;
+
+    private String applicationUuid;
 
     @NotBlank(message = "Action is required")
     @Pattern(regexp = "Reject|Deliver", message = "Action must be either Reject or Deliver")
