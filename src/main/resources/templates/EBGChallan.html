@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>eBG Challan</title>
@@ -154,9 +154,10 @@
                 </div>
 
                 <!-- QR Code -->
-                <img src="data:image/png;base64,{{qrCodeBase64}}"
-                     class="qr-code"
-                     alt="QR Code">
+                    <img th:src="${qrCodeBase64}"
+                         src="data:image/png;base64,"
+                         class="qr-code"
+                         alt="QR Code">
 
             </div>
 
@@ -171,91 +172,92 @@
 
             <tr>
                 <td>eBG Challan No</td>
-                <td>{{transactionId}}</td>
-            </tr>
-
-            <tr>
-                <td>Portal ID</td>
-                <td>{{portalId}}</td>
-            </tr>
-
-            <tr>
-                <td>Entity Pan Number</td>
-                <td>{{entityPanNumber}}</td>
-            </tr>
-
-            <tr>
-                <td>Entity Name</td>
-                <td>{{entityName}}</td>
-            </tr>
-
-            <tr>
-                <td>Entity Email-ID</td>
-                <td>{{entityEmailId}}</td>
-            </tr>
-
-            <tr>
-                <td>Business Unit Code</td>
-                <td>{{businessUnitCode}}</td>
-            </tr>
-
-            <tr>
-                <td>Name Of The<br>Representative</td>
-                <td>{{representativeName}}</td>
-            </tr>
-
-            <tr>
-                <td>Relationship</td>
-                <td>{{relationship}}</td>
-            </tr>
-
-            <tr>
-                <td>Primary Email ID</td>
-                <td>{{primaryEmailId}}</td>
-            </tr>
-
-            <tr>
-                <td>Primary Mobile Number</td>
-                <td>{{primaryMobileNumber}}</td>
-            </tr>
-
-            <tr>
-                <td>BG Amount</td>
-                <td>{{bgAmount}}</td>
-            </tr>
-
-            <tr>
-                <td>BG Currency</td>
-                <td>{{bgCurrency}}</td>
-            </tr>
-
-            <tr>
-                <td>Expiry Date</td>
-                <td>{{expiryDate}}</td>
-            </tr>
-
-            <tr>
-                <td>Claim Expiry Date</td>
-                <td>{{claimExpiryDate}}</td>
-            </tr>
-
-            <tr>
-                <td>Contract Reference Number</td>
-                <td>{{contractReferenceNumber}}</td>
+                <td th:text="${transactionId}"></td>
             </tr>
 
             <tr>
                 <td>Vendor Code</td>
-                <td>{{vendorCode}}</td>
+                <td th:text="${vendorCode}"></td>
+            </tr>
+
+            <tr>
+                <td>Portal Id</td>
+                <td th:text="${portalId}"></td>
+            </tr>
+
+            <tr>
+                <td>Entity Pan Number</td>
+                <td th:text="${entityPanNumber}"></td>
+            </tr>
+
+            <tr>
+                <td>Entity Name</td>
+                <td th:text="${entityName}"></td>
+            </tr>
+
+            <tr>
+                <td>Entity Email Id</td>
+                <td th:text="${entityEmailId}"></td>
+            </tr>
+
+            <tr>
+                <td>Business Unit Code</td>
+                <td th:text="${businessUnitCode}"></td>
+            </tr>
+
+            <tr>
+                <td>Name Of The<br>Representative</td>
+                <td th:text="${representativeName}"></td>
+            </tr>
+
+            <tr>
+                <td>Relationship</td>
+                <td th:text="${relationship}"></td>
+            </tr>
+
+            <tr>
+                <td>Primary Email Id</td>
+                <td th:text="${primaryEmailId}"></td>
+            </tr>
+
+            <tr>
+                <td>Primary Mobile Number</td>
+                <td th:text="${primaryMobileNumber}"></td>
+            </tr>
+
+            <tr>
+                <td>Contract Reference Number</td>
+                <td th:text="${contractReferenceNumber}"></td>
+            </tr>
+
+            <tr>
+                <td>eBG Expiry Date</td>
+                <td th:text="${expiryDate}"></td>
+            </tr>
+
+            <tr>
+                <td>eBG Claim Expiry Date</td>
+                <td th:text="${claimExpiryDate}"></td>
+            </tr>
+
+            <tr>
+                <td>eBG Amount in (INR)₹</td>
+                <td th:text="${bgAmount}"></td>
+            </tr>
+
+            <tr>
+                <td>eBG Amount in Words</td>
+                <td th:text="${bgAmountInWords}"></td>
+            </tr>
+
+            <tr>
+                <td>Generated On</td>
+                <td th:text="${generatedOn}"></td>
             </tr>
 
         </table>
 
     </div>
-</div>
-
-<div class="generated-footer">
-    Challan Generated On : {{generatedOn}}
 </div>
 
 </body>

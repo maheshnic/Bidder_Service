@@ -42,7 +42,7 @@ public class CacheScheduler {
     private final EnlistmentDocumentRepository enlistmentDocumentRepository;
     private final FinClientDepartment finClientDepartment;
 
-    @Scheduled(cron = "0 */10 * * * *", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 */1 * * * *", zone = "Asia/Kolkata")
     public void submittedEnlistmentsToDepartment() {
         List<EnlistmentDetails> enlistments = enlistmentDetailsRepository.findDepartmentSyncCandidates(
                 List.of(DEPARTMENT_SYNC_PENDING, DEPARTMENT_SYNC_FAILED)
@@ -154,7 +154,7 @@ public class CacheScheduler {
         dto.setTownVillageWard(entity.getTownVillageWardNo());
         dto.setFlatStreetArea(entity.getFlatNoStreetNo());
         dto.setPinCode(entity.getPinCode());
-        dto.setAddressSame(Boolean.TRUE.equals(entity.getIsHeadOfficeSameAsRegdOffice()));
+        dto.setIsAddressSame(entity.getIsHeadOfficeSameAsRegdOffice());
         dto.setHeadOfficeAddress(entity.getHeadOfficeAddress());
         return dto;
     }
