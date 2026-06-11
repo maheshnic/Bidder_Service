@@ -16,6 +16,9 @@ public class GetEnlistmentDocumentRequestDTO {
     @NotNull(message = "Application id is required")
     private Long applicationId;
 
+    @NotNull(message = "Application uuid is required")
+    private String applicationUuid;
+
     @NotBlank(message = "Application number is required")
     private String applicationNo;
 
