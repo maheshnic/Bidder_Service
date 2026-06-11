@@ -72,8 +72,6 @@ eureka:
     service-url:
       defaultZone: http://naming-server:8761/eureka
 
-
-
 sms:
   url: ${SMS_URL:https://bgw.napix.gov.in/tr/nic-tripura/nictr-sms-gateway-wrapper}
   whatsapp-url: ${WHATSAPP_URL:https://bgw.napix.gov.in/tr/nic-tripura/whatsapp-sms}
@@ -86,3 +84,6 @@ sms:
   resend-cooldown-seconds: 60
   max-attempts: 5
   attempts-ttl-minutes: 10
+
+portal:
+  id: ${PORTAL_ID:VendorPortal}

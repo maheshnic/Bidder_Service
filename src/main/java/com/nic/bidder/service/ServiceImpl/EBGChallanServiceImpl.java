@@ -13,6 +13,7 @@ import com.nic.bidder.service.Util.ValidationUtil;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,9 @@ public class EBGChallanServiceImpl implements EBGChallanService {
     private final InitiateRepository initiateRepository;
     private final ObjectMapper objectMapper;
     private final Validator validator;
+
+    @Value("${portal.id}")
+    private String portalId;
 
     @Override
     @Transactional
@@ -73,7 +77,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         initiate.setGuaranteeAmountWord(trimToNull(dto.getBgAmount()));
         initiate.setBusinessUnitCode(trimToNull(dto.getBusinessUnitCode()));
         initiate.setRelationship(trimToNull(dto.getRelationship()));
-        initiate.setPortalId(enlistment.getApplicationUuid());
+        initiate.setPortalId(portalId);
         initiate.setEbgChallan(generateChallanNumber());
         initiate.setTransactionNo(generateTransactionNo());
         initiate.setEbgGeneratedOn(LocalDateTime.now());
