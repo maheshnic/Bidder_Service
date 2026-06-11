@@ -18,7 +18,7 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
             select a from ApplicationCoreDetails a
             where a.userId = :user
               and a.userUuid = :userUuid
-              and a.applicationId = :applicationId
+              and a.id = :applicationId
               and (:applicationUuid is null or a.applicationUuid = :applicationUuid)
             """)
     Optional<ApplicationCoreDetails> findByUserAndUuidAndApplicationUuid(@Param("user") Users user,
@@ -26,7 +26,7 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
                                                                          @Param("applicationId") Long applicationId,
                                                                          @Param("applicationUuid") String applicationUuid);
 
-    Optional<ApplicationCoreDetails> findByUserIdAndUsersUuidAndIdAndApplicationUuid(Users user, String userUuid, Long applicationId , String applicationUuid);
+    Optional<ApplicationCoreDetails> findByUserIdAndUserUuidAndIdAndApplicationUuid(Users user, String userUuid, Long applicationId , String applicationUuid);
 
     @Query("""
             select a from ApplicationCoreDetails a
@@ -42,4 +42,5 @@ public interface ApplicationCoreDetailsRepository extends JpaRepository<Applicat
 
     boolean existsByPanNumberIgnoreCase(String panNumber);
     boolean existsByMobileNumber(String mobileNumber);
+
 }

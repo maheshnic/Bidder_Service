@@ -63,7 +63,7 @@ public class IndicateActionServiceImpl
 
         private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid, Long applicationId , String applicationUuid) {
                 Users user = authService.getUserDetails(userId, uuid);
-                return applicationCoreDetailsRepository.findByUserIdAndUsersUuidAndIdAndApplicationUuid(user, uuid, applicationId , applicationUuid )
+                return applicationCoreDetailsRepository.findByUserIdAndUserUuidAndIdAndApplicationUuid(user, uuid, applicationId , applicationUuid )
                                 .stream()
                                 .findFirst()
                                 .orElseThrow(() -> new RuntimeException("Application core details not found"));
