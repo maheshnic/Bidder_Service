@@ -12,10 +12,10 @@ import com.itextpdf.kernel.pdf.extgstate.PdfExtGState;
 import com.itextpdf.layout.Canvas;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.VerticalAlignment;
+import com.nic.bidder.service.Config.PdfConverter;
 import com.nic.bidder.service.DTO.EBGInitiate.GetEBGChallanDocDTO;
 import com.nic.bidder.service.Document.EBGChallanDTO;
 import com.nic.bidder.service.Document.GetEBGChallanDTO;
-import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.nic.bidder.service.Component.FinClientDocument;
 import com.nic.bidder.service.DTO.EBGInitiate.OrderEntryDTO;
 import com.nic.bidder.service.Entity.EBGInitiate.Initiate;
@@ -32,8 +32,8 @@ import com.nic.bidder.service.Util.ValidationUtil;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,6 +54,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.Base64;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EBGChallanServiceImpl implements EBGChallanService {
@@ -64,6 +65,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
     private final InitiateRepository initiateRepository;
     private final QrCodeService qrCodeService;
     private final TemplateEngine templateEngine;
+    private final PdfConverter pdfConverter;
     private final ObjectMapper objectMapper;
     private final Validator validator;
 
@@ -121,14 +123,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
 
         Initiate saved = initiateRepository.save(initiate);
         String qrCodeDataUri = qrCodeService.generatePngDataUri(buildQrPayload(saved));
-        String html = renderChallanHtml(saved, enlistment, qrCodeDataUri);
-        byte[] pdfBytes = renderPdf(html);
-        try {
-            pdfBytes = addWatermarkToPdf(pdfBytes);
-        } catch (Exception e) {
-            throw new IllegalStateException("Unable to watermark challan PDF", e);
-        }
-        String pdfBase64 = Base64.getEncoder().encodeToString(pdfBytes);
+        String pdfBase64 = renderChallanPdf(saved, enlistment, qrCodeDataUri);
         uploadChallanPdf(user, saved, pdfBase64);
 
         LinkedHashMap<String, Object> response = new LinkedHashMap<>();
@@ -140,7 +135,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         return ApiResponse.created("Challan generated successfully", response);
     }
 
-    private String renderChallanHtml(Initiate saved, EnlistmentDetails enlistment, String qrCodeDataUri) {
+    private String renderChallanPdf(Initiate saved, EnlistmentDetails enlistment, String qrCodeDataUri) {
         Context context = new Context(Locale.ENGLISH);
         context.setVariable("qrCodeBase64", qrCodeDataUri);
         context.setVariable("ebgChallanNo", saved.getEbgChallanNo());
@@ -164,29 +159,29 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         context.setVariable("orderReference", saved.getOrderReference());
         context.setVariable("tenderId", saved.getTenderId());
         context.setVariable("tenderDate", formatDate(saved.getTenderDate()));
-        return templateEngine.process("EBGChallan", context);
-    }
 
-    private byte[] renderPdf(String html) {
+        String htmlContent;
         try {
-            return renderPdfInternal(html, resolveBaseUri());
-        } catch (Exception firstFailure) {
-            try {
-                return renderPdfInternal(html, "");
-            } catch (Exception secondFailure) {
-                throw new IllegalStateException("Unable to render challan PDF", secondFailure);
-            }
+            htmlContent = templateEngine.process("EBGChallan", context);
+        } catch (Exception e) {
+            throw new RuntimeException("Error processing Thymeleaf template: " + e.getMessage(), e);
         }
-    }
 
-    private byte[] renderPdfInternal(String html, String baseUri) throws Exception {
-        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
-            PdfRendererBuilder builder = new PdfRendererBuilder();
-            builder.withHtmlContent(html, baseUri);
-            builder.toStream(outputStream);
-            builder.run();
-            return outputStream.toByteArray();
+        byte[] pdfBytes;
+        try {
+            pdfBytes = pdfConverter.generatePDF(htmlContent);
+        } catch (Exception e) {
+            throw new RuntimeException("Error generating PDF: " + e.getMessage(), e);
         }
+
+        byte[] pdfWithWatermarkBytes;
+        try {
+            pdfWithWatermarkBytes = addWatermarkToPdf(pdfBytes);
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to apply challan watermark", e);
+        }
+
+        return Base64.getEncoder().encodeToString(pdfWithWatermarkBytes);
     }
 
     private void uploadChallanPdf(Users user, Initiate saved, String pdfBase64) {
@@ -210,14 +205,6 @@ public class EBGChallanServiceImpl implements EBGChallanService {
                     ? response.getMessage()
                     : "Challan PDF upload failed";
             throw new IllegalStateException(message);
-        }
-    }
-
-    private String resolveBaseUri() {
-        try {
-            return new ClassPathResource("templates/").getURL().toExternalForm();
-        } catch (IOException e) {
-            return "";
         }
     }
 
@@ -461,7 +448,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
             documentResponse = finClientDocument.getEBGChallanDoc(new GetEBGChallanDTO(
                     user.getId(),
                     initiate.getId(),
-                    challanUuid,
+                    initiate.getEbgChallanNo(),
                     documentUuid
             ));
         } catch (RuntimeException ex) {

@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity;
 
 public interface EBGChallanService {
 
-    ResponseEntity<ApiResponse<Object>> generateChallan(Long userId, String uuid, String dataJson);
+    ResponseEntity<?> generateChallan(Long userId, String uuid, String dataJson);
 
     ResponseEntity<ApiResponse<Object>> getChallanList(Long userId, String uuid);
 

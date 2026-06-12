@@ -26,9 +26,9 @@ public class EBGChallanController {
 
     @PostMapping("generate-challan")
     @Operation(summary = "Generate EBG Challan", requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = OrderEntryDTO.class))))
-    public ResponseEntity<ApiResponse<Object>> generateChallan(@RequestHeader("Authorization") String authorizationHeader,
-                                                               @RequestHeader(value = "X-Encrypted") String encryptedFlag,
-                                                               @RequestPart("data") String dataJson) {
+    public ResponseEntity<?> generateChallan(@RequestHeader("Authorization") String authorizationHeader,
+                                             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+                                             @RequestPart("data") String dataJson) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
         if (token == null) return ApiResponse.badRequest("Authorization token not found");
