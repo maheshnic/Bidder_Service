@@ -1,7 +1,10 @@
 package com.nic.bidder.service.Service;
 
+import com.nic.bidder.service.DTO.CoreDetails.GetUserApplicationDetailsDTO;
 import com.nic.bidder.service.Response.ApiResponse;
 import org.springframework.http.ResponseEntity;
+
+import java.util.List;
 
 public interface EBGRegistrationService {
 
@@ -11,5 +14,5 @@ public interface EBGRegistrationService {
 
     ResponseEntity<ApiResponse<Object>> confirmEbgMobile(Long userId, String uuid, String dataJson);
 
-    ResponseEntity<ApiResponse<Object>> getClassIIV(Long userId, String uuid);
+    ResponseEntity<ApiResponse<List<GetUserApplicationDetailsDTO>>> getClassIIV(Long userId, String uuid);
 }

@@ -1,6 +1,7 @@
 package com.nic.bidder.service.Controller;
 
 import com.nic.bidder.service.DTO.CoreDetails.ApplicationCoreDetailsDTO;
+import com.nic.bidder.service.DTO.CoreDetails.GetUserApplicationDetailsDTO;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
 import com.nic.bidder.service.Response.ApiResponse;
 import com.nic.bidder.service.Service.AuthService;
@@ -14,6 +15,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/ebg/registration")
@@ -64,10 +67,10 @@ public class EBGRegistrationController {
         return ebgRegistrationService.confirmEbgMobile(userId, uuid, dataJson);
     }
 
-    @GetMapping("get-IIV-Coredetails")
+    @GetMapping("get/i-iv-core-details")
     @Operation(summary = "Get user class I-IV details")
-    public ResponseEntity<ApiResponse<Object>> getClassIIV(@RequestHeader("Authorization") String authorizationHeader,
-                                                           @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+    public ResponseEntity<ApiResponse<List<GetUserApplicationDetailsDTO>>> getClassIIV(@RequestHeader("Authorization") String authorizationHeader,
+                                                                                       @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
         authService.requireEncrypted(encryptedFlag);
         String token = authService.extractToken(authorizationHeader);
         if (token == null) return ApiResponse.badRequest("Authorization token not found");

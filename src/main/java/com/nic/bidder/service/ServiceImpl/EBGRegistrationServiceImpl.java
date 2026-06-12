@@ -3,10 +3,8 @@ package com.nic.bidder.service.ServiceImpl;
 import com.nic.bidder.service.Component.SmsGatewayClient;
 import com.nic.bidder.service.Component.SmsProperties;
 import com.nic.bidder.service.Config.Constants;
-import com.nic.bidder.service.DTO.CoreDetails.ApplicationCoreDetailsDTO;
-import com.nic.bidder.service.DTO.CoreDetails.EntityDetailsDTO;
-import com.nic.bidder.service.DTO.CoreDetails.OfficeAddressDTO;
-import com.nic.bidder.service.DTO.CoreDetails.PowerOfAttorneyDTO;
+import com.nic.bidder.service.DTO.CoreDetails.*;
+import com.nic.bidder.service.DTO.Enlistment.OfficeAddressExtendDTO;
 import com.nic.bidder.service.DTO.VerifyMobileDTO;
 import com.nic.bidder.service.Entity.Application.ApplicationCoreDetails;
 import com.nic.bidder.service.Entity.Application.OfficeAddressDetails;
@@ -17,12 +15,8 @@ import com.nic.bidder.service.Exception.BadRequestException;
 import com.nic.bidder.service.Repository.Application.OfficeAddressDetailsRepository;
 import com.nic.bidder.service.Repository.Application.PowerOfAttorneyDetailsRepository;
 import com.nic.bidder.service.Response.ApiResponse;
-import com.nic.bidder.service.Service.AuthService;
-import com.nic.bidder.service.Service.CommonUtilityService;
-import com.nic.bidder.service.Service.CommonOfficeAddressService;
+import com.nic.bidder.service.Service.*;
 import com.nic.bidder.service.Repository.Application.ApplicationCoreDetailsRepository;
-import com.nic.bidder.service.Service.EBGRegistrationService;
-import com.nic.bidder.service.Service.FinClientService;
 import com.nic.bidder.service.Util.ValidationUtil;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -53,6 +47,7 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
     private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
     private final PowerOfAttorneyDetailsRepository powerOfAttorneyDetailsRepository;
     private final OfficeAddressDetailsRepository officeAddressDetailsRepository;
+    private final EBGEnlistmentService ebgEnlistmentService;
     private final AuthService authService;
     private final FinClientService finClientService;
     private final CommonUtilityService commonUtilityService;
@@ -286,46 +281,97 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         return confirmEbgMobileOtp(user, mobile, otp);
     }
 
-@Override
-@Transactional(readOnly = true)
-public ResponseEntity<ApiResponse<Object>> getClassIIV(Long userId, String uuid) {
-    Users user = authService.getUserDetails(userId, uuid);
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<List<GetUserApplicationDetailsDTO>>> getClassIIV(Long userId, String uuid) {
+        Users user = authService.getUserDetails(userId, uuid);
 
-List<Map<String, Object>> response = applicationCoreDetailsRepository
-        .findByUserAndUserUuid(user, uuid)
-        .stream()
-        .map(this::mapToClassIIVResponse)
-        .toList();
+        List<GetUserApplicationDetailsDTO> response = applicationCoreDetailsRepository
+                .findByUserAndUserUuid(user, uuid)
+                .stream()
+                .map(this::mapToClassIIVResponse)
+                .toList();
 
-    return ApiResponse.success("Class I-IV details fetched successfully", response);
-}
+        return ApiResponse.success("Class I-IV details fetched successfully", response);
+    }
 
-private Map<String, Object> mapToClassIIVResponse(ApplicationCoreDetails details) {
-    Map<String, Object> response = new LinkedHashMap<>();
+    private GetUserApplicationDetailsDTO mapToClassIIVResponse(ApplicationCoreDetails details) {
+        GetUserApplicationDetailsDTO dto = new GetUserApplicationDetailsDTO();
+        dto.setApplicationId(details.getId());
+        dto.setApplicationUuid(details.getApplicationUuid());
+        dto.setApplicationNo(details.getApplicationNo());
+        dto.setClassOfContractor(details.getClassOfContractor());
+        dto.setClassOfContractorName(ebgEnlistmentService.resolveClassOfContractorName(details.getClassOfContractor()));
+        dto.setApplicantName(details.getApplicantName());
+        dto.setDateOfBirth(details.getDateOfBirth());
+        dto.setFatherName(details.getFatherName());
+        dto.setPanNumber(details.getPanNumber());
+        dto.setGstNumber(details.getGstNumber());
+        dto.setMobileNumber(details.getMobileNumber());
+        dto.setEmailAddress(details.getEmailAddress());
+        dto.setNatureOfEntity(details.getNatureOfEntity());
+        dto.setEntityDetails(mapEntityDetails(details));
+        dto.setIsOutsideTripura(details.getIsOutsideTripura());
+        dto.setOfficeAddress(mapOfficeAddress(details.getId()));
+        dto.setHasPowerOfAttorney(details.getHasPowerOfAttorney());
+        dto.setPowerOfAttorney(mapPowerOfAttorney(details.getId()));
+        return dto;
+    }
 
-    response.put("applicationId", details.getId());
-    response.put("applicationUuid", details.getApplicationUuid());
-    response.put("applicationNo", details.getApplicationNo());
-    response.put("classOfContractor", details.getClassOfContractor());
-    response.put("applicantName", details.getApplicantName());
-    response.put("dateOfBirth", details.getDateOfBirth());
-    response.put("fatherName", details.getFatherName());
-    response.put("panNumber", details.getPanNumber());
-    response.put("natureOfEntity", details.getNatureOfEntity());
-    response.put("contractorOrFirmName", details.getContractorOrFirmName());
-    response.put("appliedAs", details.getAppliedAs());
-    response.put("tradeLicenceNo", details.getTradeLicenceNo());
-    response.put("registrationNo", details.getRegistrationNo());
-    response.put("gstNumber", details.getGstNumber());
-    response.put("isOutsideTripura", details.getIsOutsideTripura());
-    response.put("hasPowerOfAttorney", details.getHasPowerOfAttorney());
-    response.put("mobileNumber", details.getMobileNumber());
-    response.put("emailAddress", details.getEmailAddress());
-    response.put("finalStatus", details.getFinalStatus());
-    response.put("submitted", details.getIsSubmitted());
+    private EntityDetailsDTO mapEntityDetails(ApplicationCoreDetails details) {
+        EntityDetailsDTO dto = new EntityDetailsDTO();
+        dto.setContractorOrFirmName(details.getContractorOrFirmName());
+        dto.setAppliedAs(details.getAppliedAs());
+        dto.setRegistrationNo(details.getRegistrationNo());
+        dto.setTradeLicenceNo(details.getTradeLicenceNo());
+        return dto;
+    }
 
-    return response;
-}
+    private OfficeAddressExtendDTO mapOfficeAddress(Long applicationId) {
+        return officeAddressDetailsRepository.findByApplicationId_Id(applicationId)
+                .map(entity -> {
+                    OfficeAddressExtendDTO dto = new OfficeAddressExtendDTO();
+                    dto.setStateLgdCode(entity.getStateLgd());
+                    dto.setDistrictLgdCode(entity.getDistrictLgd());
+                    dto.setSubDistrictLgdCode(entity.getSubDivisionId());
+                    dto.setLocationType(entity.getLocationType());
+                    dto.setBlock(entity.getBlockName());
+                    dto.setMunicipalityCorporation(entity.getMunicipalCorporationName());
+                    dto.setMunicipality(entity.getMunicipalityName());
+                    dto.setNagarPanchayat(entity.getNagarPanchayatName());
+                    dto.setAdcBlock(entity.getAdcBlockName());
+                    dto.setVillageCouncil(entity.getVillageCouncilName());
+                    dto.setWard(entity.getWardName());
+                    dto.setGramPanchayat(entity.getGramPanchayatName());
+                    dto.setHabitatAreaHouse(entity.getHabitation());
+                    dto.setPoliceStation(entity.getPoliceStationName());
+                    dto.setPostOffice(entity.getPostOfficeName());
+                    dto.setTownVillageWard(entity.getTownVillageWardNo());
+                    dto.setFlatStreetArea(entity.getFlatNoStreetNo());
+                    dto.setPinCode(entity.getPinCode());
+                    dto.setIsAddressSame(entity.getIsHeadOfficeSameAsRegdOffice());
+                    dto.setHeadOfficeAddress(entity.getHeadOfficeAddress());
+                    dto.setStateName(entity.getStateName());
+                    dto.setDistrictName(entity.getDistrictName());
+                    dto.setSubDistrictName(entity.getSubDivisionName());
+                    dto.setLocationTypeName(entity.getLocationTypeName());
+                    return dto;
+                })
+                .orElse(null);
+    }
+
+    private PowerOfAttorneyDTO mapPowerOfAttorney(Long applicationId) {
+        return powerOfAttorneyDetailsRepository.findByApplicationId_Id(applicationId)
+                .map(entity -> {
+                    PowerOfAttorneyDTO dto = new PowerOfAttorneyDTO();
+                    dto.setPowerOfAttorneyName(entity.getAttorneyHolderName());
+                    dto.setLiabilities(entity.getLiabilities());
+                    dto.setRegistrationNumber(entity.getRegistrationNo());
+                    dto.setNationality(entity.getNationalityName());
+                    return dto;
+                })
+                .orElse(null);
+    }
 
     private ResponseEntity<ApiResponse<Object>> sendEbgMobileOtp(Users user, String mobile) {
         String keySuffix = ebgMobileOtpKeySuffix(user, mobile);

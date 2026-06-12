@@ -695,7 +695,8 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         return dto;
     }
 
-    private String resolveClassOfContractorName(Long classOfContractor) {
+    @Override
+    public String resolveClassOfContractorName(Long classOfContractor) {
         if (classOfContractor == null) {
             return null;
         }
@@ -728,7 +729,7 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
         dto.setTownVillageWard(entity.getTownVillageWardNo());
         dto.setFlatStreetArea(entity.getFlatNoStreetNo());
         dto.setPinCode(entity.getPinCode());
-        dto.setAddressSame(Boolean.TRUE.equals(entity.getIsHeadOfficeSameAsRegdOffice()));
+        dto.setIsAddressSame(entity.getIsHeadOfficeSameAsRegdOffice());
         dto.setHeadOfficeAddress(entity.getHeadOfficeAddress());
         dto.setStateName(resolveStateName(entity.getStateLgd()));
         dto.setDistrictName(resolveDistrictName(entity.getStateLgd(), entity.getDistrictLgd()));

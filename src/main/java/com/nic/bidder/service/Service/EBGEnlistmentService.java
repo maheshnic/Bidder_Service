@@ -1,6 +1,7 @@
 package com.nic.bidder.service.Service;
 
 import com.nic.bidder.service.DTO.Enlistment.EnlistmentStatusDTO;
+import com.nic.bidder.service.DTO.Enlistment.OfficeAddressExtendDTO;
 import com.nic.bidder.service.Response.ApiResponse;
 import org.springframework.http.ResponseEntity;
 
@@ -25,4 +26,6 @@ public interface EBGEnlistmentService {
     ResponseEntity<ApiResponse<Object>> getEnlistmentApprovedList(Long userId, String uuid);
 
     ResponseEntity<ApiResponse<Object>> getEnlistmentRejectedList(Long userId, String uuid);
+
+    String resolveClassOfContractorName(Long classOfContractor);
 }

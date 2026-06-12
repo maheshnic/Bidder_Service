@@ -31,6 +31,6 @@ public class OfficeAddressDTO {
     private String townVillageWard;
     private String flatStreetArea;
     private String pinCode;
-    private boolean isAddressSame;
+    private Boolean isAddressSame;
     private String headOfficeAddress;
 }
