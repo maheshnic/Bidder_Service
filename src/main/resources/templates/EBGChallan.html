@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>eBG Challan</title>
 
     <style>
@@ -95,14 +95,6 @@
             font-weight: bold;
             margin: 15px 0 20px;
         }
-        .generated-footer {
-            position: absolute;
-            right: 15px;
-            bottom: 15px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #444;
-        }
 
         table {
             width: 100%;
@@ -157,7 +149,7 @@
                     <img th:src="${qrCodeBase64}"
                          src="data:image/png;base64,"
                          class="qr-code"
-                         alt="QR Code">
+                         alt="QR Code" />
 
             </div>
 
@@ -206,7 +198,7 @@
             </tr>
 
             <tr>
-                <td>Name Of The<br>Representative</td>
+                <td>Name Of The<br />Representative</td>
                 <td th:text="${representativeName}"></td>
             </tr>
 
