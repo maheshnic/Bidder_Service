@@ -1,8 +1,6 @@
 package com.nic.bidder.service.DTO.CoreDetails;
 import lombok.Data;
 
-
-
 @Data
 public class PwdBackgroundDeclarationDTO {
     private String applicationId;
