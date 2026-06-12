@@ -253,7 +253,7 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         String timestamp = LocalDateTime.now()
                 .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         int suffix = ThreadLocalRandom.current().nextInt(1000, 10000);
-        return "APP-" + timestamp + "-" + suffix;
+        return "APP" + timestamp + suffix;
     }
 
     @Override

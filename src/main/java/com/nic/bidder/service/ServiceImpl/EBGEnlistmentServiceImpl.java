@@ -655,9 +655,9 @@ public class EBGEnlistmentServiceImpl implements EBGEnlistmentService {
 
     private String generateApplicationNo() {
         String timestamp = LocalDateTime.now()
-                .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+                .format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         int suffix = ThreadLocalRandom.current().nextInt(1000, 10000);
-        return "ENL-" + timestamp + "-" + suffix;
+        return "ENL" + timestamp + suffix;
     }
 
     private GetUserEnlistmentDTO mapToGetUserEnlistmentDTO(EnlistmentDetails entity) {

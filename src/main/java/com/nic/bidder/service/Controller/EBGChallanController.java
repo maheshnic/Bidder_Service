@@ -36,4 +36,29 @@ public class EBGChallanController {
         String uuid = jwtUtil.extractUUID(token);
         return ebgChallanService.generateChallan(userId, uuid, dataJson);
     }
+
+    @GetMapping("get-challan-list")
+    @Operation(summary = "Get EBG Challan list")
+    public ResponseEntity<ApiResponse<Object>> getChallanList(@RequestHeader("Authorization") String authorizationHeader,
+                                                              @RequestHeader(value = "X-Encrypted") String encryptedFlag) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgChallanService.getChallanList(userId, uuid);
+    }
+
+    @PostMapping("get-challan-doc")
+    @Operation(summary = "Get EBG Challan document")
+    public ResponseEntity<ApiResponse<Object>> getChallanDoc(@RequestHeader("Authorization") String authorizationHeader,
+                                                             @RequestHeader(value = "X-Encrypted") String encryptedFlag,
+                                                             @RequestPart("data") String dataJson) {
+        authService.requireEncrypted(encryptedFlag);
+        String token = authService.extractToken(authorizationHeader);
+        if (token == null) return ApiResponse.badRequest("Authorization token not found");
+        Long userId = jwtUtil.extractUserId(token);
+        String uuid = jwtUtil.extractUUID(token);
+        return ebgChallanService.getChallanDoc(userId, uuid, dataJson);
+    }
 }

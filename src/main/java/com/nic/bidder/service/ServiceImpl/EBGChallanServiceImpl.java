@@ -1,6 +1,20 @@
 package com.nic.bidder.service.ServiceImpl;
 
+import com.itextpdf.kernel.font.PdfFont;
+import com.itextpdf.kernel.font.PdfFontFactory;
+import com.itextpdf.kernel.geom.Rectangle;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfPage;
+import com.itextpdf.kernel.pdf.PdfReader;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
+import com.itextpdf.kernel.pdf.extgstate.PdfExtGState;
+import com.itextpdf.layout.Canvas;
+import com.itextpdf.layout.properties.TextAlignment;
+import com.itextpdf.layout.properties.VerticalAlignment;
+import com.nic.bidder.service.DTO.EBGInitiate.GetEBGChallanDocDTO;
 import com.nic.bidder.service.Document.EBGChallanDTO;
+import com.nic.bidder.service.Document.GetEBGChallanDTO;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.nic.bidder.service.Component.FinClientDocument;
 import com.nic.bidder.service.DTO.EBGInitiate.OrderEntryDTO;
@@ -27,6 +41,7 @@ import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import tools.jackson.databind.ObjectMapper;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.security.SecureRandom;
@@ -34,6 +49,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.Base64;
@@ -107,6 +123,11 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         String qrCodeDataUri = qrCodeService.generatePngDataUri(buildQrPayload(saved));
         String html = renderChallanHtml(saved, enlistment, qrCodeDataUri);
         byte[] pdfBytes = renderPdf(html);
+        try {
+            pdfBytes = addWatermarkToPdf(pdfBytes);
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to watermark challan PDF", e);
+        }
         String pdfBase64 = Base64.getEncoder().encodeToString(pdfBytes);
         uploadChallanPdf(user, saved, pdfBase64);
 
@@ -147,15 +168,24 @@ public class EBGChallanServiceImpl implements EBGChallanService {
     }
 
     private byte[] renderPdf(String html) {
+        try {
+            return renderPdfInternal(html, resolveBaseUri());
+        } catch (Exception firstFailure) {
+            try {
+                return renderPdfInternal(html, "");
+            } catch (Exception secondFailure) {
+                throw new IllegalStateException("Unable to render challan PDF", secondFailure);
+            }
+        }
+    }
+
+    private byte[] renderPdfInternal(String html, String baseUri) throws Exception {
         try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
             PdfRendererBuilder builder = new PdfRendererBuilder();
-            builder.useFastMode();
-            builder.withHtmlContent(html, resolveBaseUri());
+            builder.withHtmlContent(html, baseUri);
             builder.toStream(outputStream);
             builder.run();
             return outputStream.toByteArray();
-        } catch (Exception e) {
-            throw new IllegalStateException("Unable to render challan PDF", e);
         }
     }
 
@@ -306,5 +336,151 @@ public class EBGChallanServiceImpl implements EBGChallanService {
             return null;
         }
         return value.trim();
+    }
+
+    private byte[] addWatermarkToPdf(byte[] originalPdfBytes) throws Exception {
+        if (originalPdfBytes == null || originalPdfBytes.length == 0) {
+            return originalPdfBytes;
+        }
+
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+             PdfReader reader = new PdfReader(new ByteArrayInputStream(originalPdfBytes));
+             PdfWriter writer = new PdfWriter(outputStream);
+             PdfDocument pdfDoc = new PdfDocument(reader, writer)) {
+
+            PdfFont font = PdfFontFactory.createFont();
+            String watermarkText = safe(portalId);
+            float fontSize = 60;
+            float opacity = 0.12f;
+
+            for (int i = 1; i <= pdfDoc.getNumberOfPages(); i++) {
+                PdfPage page = pdfDoc.getPage(i);
+                Rectangle pageSize = page.getPageSize();
+
+                PdfCanvas pdfCanvas = new PdfCanvas(
+                        page.newContentStreamAfter(),
+                        page.getResources(),
+                        pdfDoc
+                );
+
+                PdfExtGState gs = new PdfExtGState();
+                gs.setFillOpacity(opacity);
+
+                pdfCanvas.saveState();
+                pdfCanvas.setExtGState(gs);
+
+                try (Canvas canvas = new Canvas(pdfCanvas, pageSize)) {
+                    canvas.setFont(font).setFontSize(fontSize);
+                    canvas.showTextAligned(
+                            watermarkText,
+                            pageSize.getWidth() / 2,
+                            pageSize.getHeight() / 2,
+                            TextAlignment.CENTER,
+                            VerticalAlignment.MIDDLE,
+                            (float) Math.toRadians(45)
+                    );
+                }
+
+                pdfCanvas.restoreState();
+            }
+
+            return outputStream.toByteArray();
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getChallanList(Long userId, String uuid) {
+        Users user = authService.getUserDetails(userId, uuid);
+
+        List<Initiate> challans = initiateRepository
+                .findByUserId_IdAndUserUuidAndEbgChallanNoIsNotNullOrderByCreatedAtDesc(user.getId(), uuid);
+
+        if (challans.isEmpty()) {
+            return ApiResponse.success("EBG challan list fetched successfully", List.of());
+        }
+
+        List<LinkedHashMap<String, Object>> response = challans.stream()
+                .map(initiate -> {
+                    LinkedHashMap<String, Object> challan = new LinkedHashMap<>();
+                    challan.put("ebgChallanId", initiate.getId());
+                    challan.put("ebgChallanNo", initiate.getEbgChallanNo());
+                    challan.put("ebgChallanUUID", initiate.getEbgChallanDocUuid());
+                    challan.put("generatedOn", initiate.getEbgGeneratedOn());
+                    challan.put("vendorCode", initiate.getVendorCode());
+                    challan.put("orderType", initiate.getOrderType());
+                    challan.put("orderReference", initiate.getOrderReference());
+                    challan.put("tenderId", initiate.getTenderId());
+                    challan.put("tenderDate", initiate.getTenderDate());
+                    challan.put("businessUnitCode", initiate.getBusinessUnitCode());
+                    challan.put("relationship", initiate.getRelationship());
+                    challan.put("guaranteeAmount", initiate.getGuaranteeAmount());
+                    challan.put("expiryDate", initiate.getExpiryDate());
+                    challan.put("claimExpiryDate", initiate.getClaimExpiryDate());
+                    challan.put("generatedChallanUUID", initiate.getEbgChallanDocUuid());
+                    return challan;
+                })
+                .toList();
+
+        return ApiResponse.success("EBG challan list fetched successfully", response);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApiResponse<Object>> getChallanDoc(Long userId, String uuid, String dataJson) {
+        GetEBGChallanDocDTO dto;
+        try {
+            dto = objectMapper.readValue(dataJson, GetEBGChallanDocDTO.class);
+        } catch (Exception e) {
+            return ApiResponse.badRequest("Invalid JSON data", null);
+        }
+
+        Users user = authService.getUserDetails(userId, uuid);
+
+        String challanUuid = trimToNull(dto.getEbgChallanUUID());
+        String documentUuid = trimToNull(dto.getDocumentUUID());
+        if (challanUuid == null || documentUuid == null) {
+            return ApiResponse.badRequest("Challan UUID and document UUID are required.");
+        }
+
+        Initiate initiate = initiateRepository
+                .findByIdAndUserId_IdAndUserUuidAndEbgChallanDocUuidAndEbgChallanNoIsNotNull(
+                        dto.getEbgChallanId(),
+                        user.getId(),
+                        uuid,
+                        documentUuid
+                )
+                .orElse(null);
+
+        if (initiate == null) {
+            return ApiResponse.badRequest("EBG challan not found.");
+        }
+
+        Response<Object> documentResponse;
+        try {
+            documentResponse = finClientDocument.getEBGChallanDoc(new GetEBGChallanDTO(
+                    user.getId(),
+                    initiate.getId(),
+                    challanUuid,
+                    documentUuid
+            ));
+        } catch (RuntimeException ex) {
+            return ApiResponse.internalServerError(ex.getMessage());
+        }
+
+        if (documentResponse == null) {
+            return ApiResponse.badRequest("Document service returned no response");
+        }
+        if (!Boolean.TRUE.equals(documentResponse.getStatus())) {
+            String message = documentResponse.getMessage() != null && !documentResponse.getMessage().isBlank()
+                    ? documentResponse.getMessage()
+                    : "Unable to fetch EBG challan document";
+            return ApiResponse.badRequest(message);
+        }
+
+        LinkedHashMap<String, Object> response = new LinkedHashMap<>();
+        response.put("document", documentResponse.getData());
+
+        return ApiResponse.success("EBG challan document fetched successfully", response);
     }
 }
