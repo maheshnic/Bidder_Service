@@ -212,7 +212,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         return String.join(" | ",
                 "eBG Challan",
                 "ChallanNo=" + safe(saved.getEbgChallanNo()),
-                "Amount=" + safe(saved.getGuaranteeAmount()),
+                "Amount=" + safe(formatCurrency(saved.getGuaranteeAmount())),
                 "VendorCode=" + safe(saved.getVendorCode()),
                 "PortalId=" + safe(saved.getPortalId()));
     }
