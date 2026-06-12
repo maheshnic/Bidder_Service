@@ -65,7 +65,7 @@ public class CommonOfficeAddressServiceImpl implements CommonOfficeAddressServic
     public void populateOfficeAddressFields(OfficeAddressFields target,
                                             OfficeAddressDTO officeAddressDTO,
                                             boolean outsideTripura) {
-        target.setIsHeadOfficeSameAsRegdOffice(officeAddressDTO.isAddressSame());
+        target.setIsHeadOfficeSameAsRegdOffice(officeAddressDTO.getIsAddressSame());
         target.setPinCode(trimToNull(officeAddressDTO.getPinCode()));
 
         if (outsideTripura) {
@@ -81,7 +81,7 @@ public class CommonOfficeAddressServiceImpl implements CommonOfficeAddressServic
             target.setSubDivisionName(subDistrict.getSubDistrictEnglishName());
             target.setLocationType(null);
             target.setLocationTypeName(null);
-            target.setHeadOfficeAddress(officeAddressDTO.isAddressSame()
+            target.setHeadOfficeAddress(officeAddressDTO.getIsAddressSame()
                     ? composeOutsideTripuraHeadOfficeAddress(state, district, subDistrict, officeAddressDTO)
                     : trimToNull(officeAddressDTO.getHeadOfficeAddress()));
             target.setTownVillageWardNo(trimToNull(officeAddressDTO.getTownVillageWard()));
@@ -102,7 +102,7 @@ public class CommonOfficeAddressServiceImpl implements CommonOfficeAddressServic
             target.setLocationTypeName(locationTypeDisplayName(locationType));
 
             applyTripuraLocationTypeDetails(target, officeAddressDTO, locationType);
-            target.setHeadOfficeAddress(officeAddressDTO.isAddressSame()
+            target.setHeadOfficeAddress(officeAddressDTO.getIsAddressSame()
                     ? composeTripuraHeadOfficeAddress(state, district, subDistrict, officeAddressDTO, locationType)
                     : trimToNull(officeAddressDTO.getHeadOfficeAddress()));
         }
@@ -186,7 +186,7 @@ public class CommonOfficeAddressServiceImpl implements CommonOfficeAddressServic
         if (isBlank(officeAddressDTO.getPinCode())) {
             return ApiResponse.badRequest("PIN code is required when office is inside Tripura.");
         }
-        if (!officeAddressDTO.isAddressSame() && isBlank(officeAddressDTO.getHeadOfficeAddress())) {
+        if (!officeAddressDTO.getIsAddressSame() && isBlank(officeAddressDTO.getHeadOfficeAddress())) {
             return ApiResponse.badRequest("Head office address is required when head office is different from the registered office.");
         }
         return null;
@@ -211,7 +211,7 @@ public class CommonOfficeAddressServiceImpl implements CommonOfficeAddressServic
         if (isBlank(officeAddressDTO.getPinCode())) {
             return ApiResponse.badRequest("PIN code is required when office is outside Tripura.");
         }
-        if (!officeAddressDTO.isAddressSame() && isBlank(officeAddressDTO.getHeadOfficeAddress())) {
+        if (!officeAddressDTO.getIsAddressSame() && isBlank(officeAddressDTO.getHeadOfficeAddress())) {
             return ApiResponse.badRequest("Head office address is required when head office is different from the registered office.");
         }
         return null;
