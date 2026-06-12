@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -39,19 +41,9 @@ public class PwdClassVServiceImpl
         return new ArrayList<>();
     }
 
-    // @Override
-    // public PwdBackgroundDeclarationDTO saveBackgroundDeclaration(
-    // PwdBackgroundDeclarationDTO dto) {
-
-    // return dto;
-    // }
-
     @Override
-    public ResponseEntity<ApiResponse<Object>> saveBackgroundDeclaration(
-            Long userId,
-            String uuid,
-            String dataJson) {
-
+    @Transactional
+    public ResponseEntity<ApiResponse<Object>> saveBackgroundDeclaration(Long userId, String uuid, String dataJson) {
         PwdBackgroundDeclarationDTO dto;
         try {
             dto = objectMapper.readValue(dataJson, PwdBackgroundDeclarationDTO.class);
@@ -64,17 +56,12 @@ public class PwdClassVServiceImpl
     }
 
     @Override
-    public PwdBackgroundDeclarationDTO getBackgroundDeclaration(
-            Long applicationId) {
-
+    public PwdBackgroundDeclarationDTO getBackgroundDeclaration(Long applicationId) {
         return new PwdBackgroundDeclarationDTO();
     }
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> saveBankerCertificate(
-            Long userId,
-            String uuid,
-            String dataJson) {
+    public ResponseEntity<ApiResponse<Object>> saveBankerCertificate(Long userId, String uuid, String dataJson) {
                 BankerCertificateDTO dto;
             try{
                 dto = objectMapper.readValue(dataJson, BankerCertificateDTO.class);
