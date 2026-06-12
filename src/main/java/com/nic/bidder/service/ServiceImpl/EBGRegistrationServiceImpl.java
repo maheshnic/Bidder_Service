@@ -136,8 +136,7 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         applicationCoreDetails.setNatureOfEntity(natureOfEntityId);
         applicationCoreDetails.setContractorOrFirmName(trim(entityDetails.getContractorOrFirmName()));
         applicationCoreDetails.setAppliedAs(isIndividualEntity
-                ? finClientService.getAppliedAsById(entityDetails.getAppliedAs()).getId()
-                : null);
+                ? finClientService.getAppliedAsById(entityDetails.getAppliedAs()).getId() : null);
         applicationCoreDetails.setTradeLicenceNo(isIndividualEntity ? trimToNull(entityDetails.getTradeLicenceNo()) : null);
         applicationCoreDetails.setGstNumber(trimToNull(dto.getGstNumber()));
         applicationCoreDetails.setRegistrationNo(isIndividualEntity ? null : trimToNull(entityDetails.getRegistrationNo()));
