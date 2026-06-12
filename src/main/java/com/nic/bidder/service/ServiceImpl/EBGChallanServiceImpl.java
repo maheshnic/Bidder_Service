@@ -37,8 +37,8 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
-import org.thymeleaf.spring6.SpringTemplateEngine;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.ByteArrayInputStream;
@@ -63,7 +63,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
     private final EnlistmentDetailsRepository enlistmentDetailsRepository;
     private final InitiateRepository initiateRepository;
     private final QrCodeService qrCodeService;
-    private final SpringTemplateEngine springTemplateEngine;
+    private final TemplateEngine templateEngine;
     private final ObjectMapper objectMapper;
     private final Validator validator;
 
@@ -164,7 +164,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         context.setVariable("orderReference", saved.getOrderReference());
         context.setVariable("tenderId", saved.getTenderId());
         context.setVariable("tenderDate", formatDate(saved.getTenderDate()));
-        return springTemplateEngine.process("EBGChallan", context);
+        return templateEngine.process("EBGChallan", context);
     }
 
     private byte[] renderPdf(String html) {
@@ -405,7 +405,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
                     LinkedHashMap<String, Object> challan = new LinkedHashMap<>();
                     challan.put("ebgChallanId", initiate.getId());
                     challan.put("ebgChallanNo", initiate.getEbgChallanNo());
-                    challan.put("ebgChallanUUID", initiate.getEbgChallanDocUuid());
+                    challan.put("ebgChallanUUID", initiate.getInitiateUuid());
                     challan.put("generatedOn", initiate.getEbgGeneratedOn());
                     challan.put("vendorCode", initiate.getVendorCode());
                     challan.put("orderType", initiate.getOrderType());
