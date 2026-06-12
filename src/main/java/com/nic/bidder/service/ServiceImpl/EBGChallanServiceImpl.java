@@ -405,7 +405,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
                     LinkedHashMap<String, Object> challan = new LinkedHashMap<>();
                     challan.put("ebgChallanId", initiate.getId());
                     challan.put("ebgChallanNo", initiate.getEbgChallanNo());
-                    challan.put("ebgChallanUUID", initiate.getEbgChallanDocUuid());
+                    challan.put("ebgChallanUUID", initiate.getInitiateUuid());
                     challan.put("generatedOn", initiate.getEbgGeneratedOn());
                     challan.put("vendorCode", initiate.getVendorCode());
                     challan.put("orderType", initiate.getOrderType());
