@@ -1,14 +1,13 @@
 package com.nic.bidder.service.DTO.CoreDetails;
-import lombok.Data;
 
+import lombok.Data;
 
 @Data
 public class PartnerDirectorDTO {
 
-    private String applicationId;
-    
+    private Long applicationId;
+    private String applicationUuid;
+    private String applicationNo;
+
     private String partnerDirectorName;
 }
-
-
-

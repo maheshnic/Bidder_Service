@@ -1,13 +1,15 @@
 package com.nic.bidder.service.DTO.CoreDetails;
+
 import lombok.Data;
 
 @Data
 public class PwdBackgroundDeclarationDTO {
-    private String applicationId;
+    private Long applicationId;
+    private String applicationUuid;
+    private String applicationNo;
 
     private Boolean dismissedGovernmentServant;
     private String dismissedGovernmentServantRemarks;
-
 
     private Boolean removedFromApprovedContractorList;
     private String removedFromApprovedContractorListRemarks;
