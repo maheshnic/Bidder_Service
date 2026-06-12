@@ -13,18 +13,25 @@ import org.springframework.stereotype.Component;
 public class PdfConverter {
 
     public byte[] generatePDF(String processedHtml) {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        try {
-            PdfWriter pdfwriter = new PdfWriter(byteArrayOutputStream);
-            PdfDocument document = new PdfDocument(pdfwriter);
-            document.setDefaultPageSize(PageSize.A4);
-            DefaultFontProvider defaultFont = new DefaultFontProvider(false, true, false);
+        try (ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream()) {
+
             ConverterProperties converterProperties = new ConverterProperties();
-            converterProperties.setFontProvider(defaultFont);
-            HtmlConverter.convertToPdf(processedHtml, document.getWriter());
+
+            DefaultFontProvider fontProvider =
+                    new DefaultFontProvider(false, true, false);
+
+            converterProperties.setFontProvider(fontProvider);
+
+            HtmlConverter.convertToPdf(
+                    processedHtml,
+                    byteArrayOutputStream,
+                    converterProperties
+            );
+
             return byteArrayOutputStream.toByteArray();
+
         } catch (Exception ex) {
-            throw new RuntimeException();
+            throw new RuntimeException("Error generating PDF", ex);
         }
     }
 }

@@ -43,8 +43,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.security.SecureRandom;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -74,7 +74,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
 
     @Override
     @Transactional
-    public ResponseEntity<ApiResponse<Object>> generateChallan(Long userId, String uuid, String dataJson) {
+    public ResponseEntity<?> generateChallan(Long userId, String uuid, String dataJson) {
         OrderEntryDTO dto;
         try {
             dto = objectMapper.readValue(dataJson, OrderEntryDTO.class);
@@ -148,7 +148,7 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         context.setVariable("relationship", saved.getRelationship());
         context.setVariable("primaryEmailId", enlistment.getUserId().getEmailAddress());
         context.setVariable("primaryMobileNumber", enlistment.getUserId().getContactNumber());
-        context.setVariable("bgAmount", saved.getGuaranteeAmount());
+        context.setVariable("bgAmount", formatCurrency(saved.getGuaranteeAmount()));
         context.setVariable("bgAmountInWords", saved.getGuaranteeAmountWord());
         context.setVariable("expiryDate", formatDate(saved.getExpiryDate()));
         context.setVariable("claimExpiryDate", formatDate(saved.getClaimExpiryDate()));
@@ -271,6 +271,16 @@ public class EBGChallanServiceImpl implements EBGChallanService {
                 : user.getUsername();
     }
 
+    private String formatCurrency(String amount) {
+        try {
+            double value = Double.parseDouble(amount);
+            NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+            return formatter.format(value);
+        } catch (Exception e) {
+            return amount;
+        }
+    }
+
     private String formatDate(LocalDate date) {
         if (date == null) {
             return null;
@@ -282,7 +292,9 @@ public class EBGChallanServiceImpl implements EBGChallanService {
         if (dateTime == null) {
             return null;
         }
-        return dateTime.format(DateTimeFormatter.ofPattern("dd-MMM-yyyy HH:mm:ss"));
+        return dateTime.format(
+                DateTimeFormatter.ofPattern("dd-MMM-yyyy hh:mm a")
+        );
     }
 
     private String safe(String value) {
@@ -326,53 +338,52 @@ public class EBGChallanServiceImpl implements EBGChallanService {
     }
 
     private byte[] addWatermarkToPdf(byte[] originalPdfBytes) throws Exception {
-        if (originalPdfBytes == null || originalPdfBytes.length == 0) {
-            return originalPdfBytes;
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        PdfReader reader = new PdfReader(new ByteArrayInputStream(originalPdfBytes));
+        PdfWriter writer = new PdfWriter(outputStream);
+        PdfDocument pdfDoc = new PdfDocument(reader, writer);
+
+        PdfFont font = PdfFontFactory.createFont();
+        String watermarkText = safe(portalId);
+
+        for (int i = 1; i <= pdfDoc.getNumberOfPages(); i++) {
+            PdfPage page = pdfDoc.getPage(i);
+            Rectangle pageSize = page.getPageSize();
+
+            PdfCanvas pdfCanvas = new PdfCanvas(
+                    page.newContentStreamAfter(),
+                    page.getResources(),
+                    pdfDoc
+            );
+
+            PdfExtGState gs = new PdfExtGState()
+                    .setFillOpacity(0.12f);
+
+            pdfCanvas.saveState();
+            pdfCanvas.setExtGState(gs);
+
+            Canvas canvas = new Canvas(pdfCanvas, pageSize);
+            canvas.setFont(font).setFontSize(60);
+            canvas.showTextAligned(
+                    watermarkText,
+                    pageSize.getWidth() / 2,
+                    pageSize.getHeight() / 2,
+                    TextAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    (float) Math.toRadians(45)
+            );
+            canvas.close();
+
+            pdfCanvas.restoreState();
         }
 
-        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-             PdfReader reader = new PdfReader(new ByteArrayInputStream(originalPdfBytes));
-             PdfWriter writer = new PdfWriter(outputStream);
-             PdfDocument pdfDoc = new PdfDocument(reader, writer)) {
+        pdfDoc.close(); // VERY IMPORTANT
+        reader.close();
+        writer.close();
 
-            PdfFont font = PdfFontFactory.createFont();
-            String watermarkText = safe(portalId);
-            float fontSize = 60;
-            float opacity = 0.12f;
-
-            for (int i = 1; i <= pdfDoc.getNumberOfPages(); i++) {
-                PdfPage page = pdfDoc.getPage(i);
-                Rectangle pageSize = page.getPageSize();
-
-                PdfCanvas pdfCanvas = new PdfCanvas(
-                        page.newContentStreamAfter(),
-                        page.getResources(),
-                        pdfDoc
-                );
-
-                PdfExtGState gs = new PdfExtGState();
-                gs.setFillOpacity(opacity);
-
-                pdfCanvas.saveState();
-                pdfCanvas.setExtGState(gs);
-
-                try (Canvas canvas = new Canvas(pdfCanvas, pageSize)) {
-                    canvas.setFont(font).setFontSize(fontSize);
-                    canvas.showTextAligned(
-                            watermarkText,
-                            pageSize.getWidth() / 2,
-                            pageSize.getHeight() / 2,
-                            TextAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            (float) Math.toRadians(45)
-                    );
-                }
-
-                pdfCanvas.restoreState();
-            }
-
-            return outputStream.toByteArray();
-        }
+        return outputStream.toByteArray();
     }
 
     @Override
