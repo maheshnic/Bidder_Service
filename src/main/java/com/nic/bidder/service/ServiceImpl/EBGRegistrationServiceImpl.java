@@ -249,10 +249,6 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         return value == null || value.isBlank();
     }
 
-    private boolean isBlank(Long value) {
-        return value == null;
-    }
-
     private String normalizeEmail(String email) {
         String trimmed = trimToNull(email);
         return trimmed == null ? null : trimmed.toLowerCase(Locale.ROOT);

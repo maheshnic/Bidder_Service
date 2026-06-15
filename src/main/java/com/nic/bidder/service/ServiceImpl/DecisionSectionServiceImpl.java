@@ -29,11 +29,7 @@ public class DecisionSectionServiceImpl implements DecisionSectionService {
     private final ApplicationCoreDetailsRepository applicationCoreDetailsRepository;
 
     @Override
-    public ResponseEntity<ApiResponse<Object>> saveDecisionSection(
-            Long userId,
-            String uuid,
-            String dataJson) {
-
+    public ResponseEntity<ApiResponse<Object>> saveDecisionSection(Long userId, String uuid, String dataJson) {
         DecisionSectionRequest request;
         try {
             request = objectMapper.readValue(dataJson, DecisionSectionRequest.class);
@@ -52,7 +48,7 @@ public class DecisionSectionServiceImpl implements DecisionSectionService {
                 .addFooterNote(request.getAddFooterNote())
                 .build();
 
-        decisionSection = decisionSectionRepository.save(decisionSection);
+        decisionSectionRepository.save(decisionSection);
 
         if (Boolean.TRUE.equals(request.getAddFooterNote())) {
             FooterNoteRequest footerNote = request.getFooterNote();
@@ -73,13 +69,9 @@ public class DecisionSectionServiceImpl implements DecisionSectionService {
             decisionFooterNoteRepository.save(decisionFooterNote);
         }
 
-        return ApiResponse.created("Decision section saved successfully", decisionSection);
+        return ApiResponse.created("Decision section saved successfully");
     }
-    private ApplicationCoreDetails getLatestDraftApplication(
-        Long userId,
-        String uuid,
-        Long applicationId,
-        String applicationUuid) {
+    private ApplicationCoreDetails getLatestDraftApplication(Long userId, String uuid, Long applicationId, String applicationUuid) {
 
     Users user = authService.getUserDetails(userId, uuid);
 

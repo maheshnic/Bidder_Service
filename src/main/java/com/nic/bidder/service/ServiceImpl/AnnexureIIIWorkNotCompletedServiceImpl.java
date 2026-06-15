@@ -50,7 +50,6 @@ public class AnnexureIIIWorkNotCompletedServiceImpl
 
         return AnnexureIIIWorkNotCompleted.builder()
                 .applicationId(application)
-                // .userUuid(application.getUserUuid())
                 .applicationUuid(application.getApplicationUuid())
                 .applicationNo(application.getApplicationNo())
                 .workName(request.getWorkName())

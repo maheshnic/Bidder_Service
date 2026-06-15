@@ -115,7 +115,7 @@ public class PwdClassVServiceImpl
 
         entity = pwdBackgroundDeclarationRepository.save(entity);
 
-        return ApiResponse.created("Background declaration saved successfully", mapBackgroundDeclaration(entity));
+        return ApiResponse.created("Background declaration saved successfully");
 
     }
 
