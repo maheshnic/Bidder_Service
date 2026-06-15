@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
                                 "/public/**",
+                                "/actuator/**",
                                 "/authenticate/refresh-token",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",

@@ -46,7 +46,18 @@ spring:
 
 # Logging Level Configuration
 logging:
+  pattern:
+    console: >
+      %d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Kolkata}
+      %-5level
+      [trace=%X{traceId:-}]
+      [span=%X{spanId:-}]
+      [%thread]
+      %logger{36}
+      - %msg%n
   level:
+    io.micrometer: DEBUG
+    zipkin2: DEBUG
     org.springframework: INFO
     com.nic.bidder.service: DEBUG
     org.springframework.web.multipart: DEBUG
@@ -61,16 +72,28 @@ springdoc:
     version: openapi_3_0
 
 # Eureka Configuration for Discovery Client
-# eureka:
-#   instance:
-#     prefer-ip-address: true
-#     hostname: bidder-service
-#     instance-id: ${spring.application.name}:${server.port}
-#   client:
-#     register-with-eureka: true
-#     fetch-registry: true
-#     service-url:
-#       defaultZone: http://naming-server:8761/eureka
+eureka:
+  instance:
+    prefer-ip-address: true
+    hostname: bidder-service
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://naming-server:8761/eureka
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans
+  endpoints:
+    web:
+      exposure:
+        include: "*"
 
 sms:
   url: ${SMS_URL:https://bgw.napix.gov.in/tr/nic-tripura/nictr-sms-gateway-wrapper}
@@ -85,15 +108,7 @@ sms:
   max-attempts: 5
   attempts-ttl-minutes: 10
 
-# Important URL
-master:
- gateway:
-   url: http://10.183.9.96:8010
 
-document:
- gateway:
-   url: http://10.183.9.96:8040
+portal:
+  id: ${PORTAL_ID:VendorPortal}
 
-department:
-  gateway: 
-    url: http://10.183.9.96:8030
