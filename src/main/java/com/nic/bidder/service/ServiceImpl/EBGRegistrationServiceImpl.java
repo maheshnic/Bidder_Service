@@ -95,8 +95,8 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         if (Boolean.TRUE.equals(dto.getHasPowerOfAttorney()) && dto.getPowerOfAttorney() == null) {
             return ApiResponse.badRequest("Power of attorney details are required.");
         }
-        ResponseEntity<ApiResponse<Object>> officeValidationResponse =
-                officeAddressService.validateOfficeAddress(dto.getOfficeAddress(), Boolean.TRUE.equals(dto.getIsOutsideTripura()));
+        ResponseEntity<ApiResponse<Object>> officeValidationResponse = officeAddressService
+                .validateOfficeAddress(dto.getOfficeAddress(), Boolean.TRUE.equals(dto.getIsOutsideTripura()));
         if (officeValidationResponse != null) {
             return officeValidationResponse;
         }
@@ -136,10 +136,13 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         applicationCoreDetails.setNatureOfEntity(natureOfEntityId);
         applicationCoreDetails.setContractorOrFirmName(trim(entityDetails.getContractorOrFirmName()));
         applicationCoreDetails.setAppliedAs(isIndividualEntity
-                ? finClientService.getAppliedAsById(entityDetails.getAppliedAs()).getId() : null);
-        applicationCoreDetails.setTradeLicenceNo(isIndividualEntity ? trimToNull(entityDetails.getTradeLicenceNo()) : null);
+                ? finClientService.getAppliedAsById(entityDetails.getAppliedAs()).getId()
+                : null);
+        applicationCoreDetails
+                .setTradeLicenceNo(isIndividualEntity ? trimToNull(entityDetails.getTradeLicenceNo()) : null);
         applicationCoreDetails.setGstNumber(trimToNull(dto.getGstNumber()));
-        applicationCoreDetails.setRegistrationNo(isIndividualEntity ? null : trimToNull(entityDetails.getRegistrationNo()));
+        applicationCoreDetails
+                .setRegistrationNo(isIndividualEntity ? null : trimToNull(entityDetails.getRegistrationNo()));
         applicationCoreDetails.setIsOutsideTripura(Boolean.TRUE.equals(dto.getIsOutsideTripura()));
         applicationCoreDetails.setHasPowerOfAttorney(Boolean.TRUE.equals(dto.getHasPowerOfAttorney()));
         applicationCoreDetails.setMobileNumber(mobile);
@@ -147,9 +150,11 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
 
         try {
             applicationCoreDetails = applicationCoreDetailsRepository.save(applicationCoreDetails);
-            officeAddressDetailsRepository.save(buildOfficeAddressDetails(applicationCoreDetails, dto.getOfficeAddress(), dto));
+            officeAddressDetailsRepository
+                    .save(buildOfficeAddressDetails(applicationCoreDetails, dto.getOfficeAddress(), dto));
             if (Boolean.TRUE.equals(dto.getHasPowerOfAttorney())) {
-                powerOfAttorneyDetailsRepository.save(buildPowerOfAttorneyDetails(applicationCoreDetails, dto.getPowerOfAttorney()));
+                powerOfAttorneyDetailsRepository
+                        .save(buildPowerOfAttorneyDetails(applicationCoreDetails, dto.getPowerOfAttorney()));
             }
         } catch (DataIntegrityViolationException ex) {
             return ApiResponse.badRequest("PAN number already exists.");
@@ -175,33 +180,38 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
             dto.getEntityDetails().setTradeLicenceNo(trimToNull(dto.getEntityDetails().getTradeLicenceNo()));
         }
 
-        officeAddressService.normalizeOfficeAddress(dto.getOfficeAddress(), Boolean.TRUE.equals(dto.getIsOutsideTripura()));
+        officeAddressService.normalizeOfficeAddress(dto.getOfficeAddress(),
+                Boolean.TRUE.equals(dto.getIsOutsideTripura()));
 
         if (dto.getPowerOfAttorney() != null) {
-            dto.getPowerOfAttorney().setPowerOfAttorneyName(trimToNull(dto.getPowerOfAttorney().getPowerOfAttorneyName()));
+            dto.getPowerOfAttorney()
+                    .setPowerOfAttorneyName(trimToNull(dto.getPowerOfAttorney().getPowerOfAttorneyName()));
             dto.getPowerOfAttorney().setLiabilities(trimToNull(dto.getPowerOfAttorney().getLiabilities()));
-            dto.getPowerOfAttorney().setRegistrationNumber(trimToNull(dto.getPowerOfAttorney().getRegistrationNumber()));
+            dto.getPowerOfAttorney()
+                    .setRegistrationNumber(trimToNull(dto.getPowerOfAttorney().getRegistrationNumber()));
             dto.getPowerOfAttorney().setNationality(trimToNull(dto.getPowerOfAttorney().getNationality()));
         }
     }
 
     private OfficeAddressDetails buildOfficeAddressDetails(ApplicationCoreDetails applicationCoreDetails,
-                                                           OfficeAddressDTO officeAddressDTO,
-                                                           ApplicationCoreDetailsDTO dto) {
+            OfficeAddressDTO officeAddressDTO,
+            ApplicationCoreDetailsDTO dto) {
         OfficeAddressDetails officeAddressDetails = new OfficeAddressDetails();
         officeAddressDetails.setApplicationId(applicationCoreDetails);
         officeAddressDetails.setApplicationUuid(applicationCoreDetails.getApplicationUuid());
         officeAddressDetails.setApplicationNo(applicationCoreDetails.getApplicationNo());
-        officeAddressService.populateOfficeAddressFields(officeAddressDetails, officeAddressDTO, Boolean.TRUE.equals(dto.getIsOutsideTripura()));
+        officeAddressService.populateOfficeAddressFields(officeAddressDetails, officeAddressDTO,
+                Boolean.TRUE.equals(dto.getIsOutsideTripura()));
         return officeAddressDetails;
     }
 
     private PowerOfAttorneyDetails buildPowerOfAttorneyDetails(ApplicationCoreDetails applicationCoreDetails,
-                                                               PowerOfAttorneyDTO powerOfAttorneyDTO) {
+            PowerOfAttorneyDTO powerOfAttorneyDTO) {
         PowerOfAttorneyDetails powerOfAttorneyDetails = new PowerOfAttorneyDetails();
         powerOfAttorneyDetails.setApplicationId(applicationCoreDetails);
         powerOfAttorneyDetails.setApplicationUuid(applicationCoreDetails.getApplicationUuid());
         powerOfAttorneyDetails.setApplicationNo(applicationCoreDetails.getApplicationNo());
+
         powerOfAttorneyDetails.setAttorneyHolderName(trimToNull(powerOfAttorneyDTO.getPowerOfAttorneyName()));
         powerOfAttorneyDetails.setLiabilities(trimToNull(powerOfAttorneyDTO.getLiabilities()));
         powerOfAttorneyDetails.setRegistrationNo(trimToNull(powerOfAttorneyDTO.getRegistrationNumber()));
@@ -363,6 +373,11 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         return powerOfAttorneyDetailsRepository.findByApplicationId_Id(applicationId)
                 .map(entity -> {
                     PowerOfAttorneyDTO dto = new PowerOfAttorneyDTO();
+                    dto.setApplicationId(entity.getApplicationId().getId());
+
+                    dto.setApplicationUuid(entity.getApplicationUuid());
+
+                    dto.setApplicationNo(entity.getApplicationNo());
                     dto.setPowerOfAttorneyName(entity.getAttorneyHolderName());
                     dto.setLiabilities(entity.getLiabilities());
                     dto.setRegistrationNumber(entity.getRegistrationNo());
@@ -403,7 +418,8 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         response.put("mobileNumber", authService.maskMobile(mobile));
         response.put("expiresInMinutes", smsProps.getOtpTtlMinutes());
 
-        log.info("EBG registration mobile OTP sent to userId={} mobile={}", user.getId(), authService.maskMobile(mobile));
+        log.info("EBG registration mobile OTP sent to userId={} mobile={}", user.getId(),
+                authService.maskMobile(mobile));
         return ApiResponse.success("OTP sent to your mobile", response);
     }
 
@@ -413,8 +429,8 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         String attemptsKey = Constants.EBG_MOBILE_OTP_ATTEMPTS + keySuffix;
         String verifiedKey = Constants.EBG_MOBILE_VERIFIED + keySuffix;
 
-        ResponseEntity<ApiResponse<Object>> otpStateResponse =
-                commonUtilityService.validateOtpState(otpKey, attemptsKey, smsProps.getMaxAttempts());
+        ResponseEntity<ApiResponse<Object>> otpStateResponse = commonUtilityService.validateOtpState(otpKey,
+                attemptsKey, smsProps.getMaxAttempts());
         if (otpStateResponse != null) {
             return otpStateResponse;
         }
@@ -434,7 +450,8 @@ public class EBGRegistrationServiceImpl implements EBGRegistrationService {
         response.put("mobileNumber", authService.maskMobile(mobile));
         response.put("verified", true);
 
-        log.info("EBG registration mobile OTP verified for userId={} mobile={}", user.getId(), authService.maskMobile(mobile));
+        log.info("EBG registration mobile OTP verified for userId={} mobile={}", user.getId(),
+                authService.maskMobile(mobile));
         return ApiResponse.success("Mobile number verified successfully", response);
     }
 
